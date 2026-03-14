@@ -1,0 +1,10 @@
+name: Anna
+fader: -0.13
+preamp_gain: 45.5
+processing:
+  eq:
+    on: true
+    bands:
+      - freq: 559.6
+        gain: -9.3
+        q: 5.09

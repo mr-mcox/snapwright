@@ -16,6 +16,7 @@ from snapwright.dsl.renderer import render_assembly
 from snapwright.evolution.diff import diff_snap_files
 from snapwright.evolution.patterns import find_patterns
 from snapwright.evolution.report import render_report
+from snapwright.normalize import normalize_directory, normalize_file
 
 
 @click.group()
@@ -164,5 +165,40 @@ def coverage(assembly: Path | None, output: Path | None):
     except Exception as exc:
         click.echo(f"✗ Error: {exc}", err=True)
         import traceback
+
+        traceback.print_exc()
+        sys.exit(1)
+
+
+@main.command()
+@click.argument("input_path", type=click.Path(exists=True, path_type=Path))
+@click.option(
+    "--output",
+    "-o",
+    type=click.Path(path_type=Path),
+    required=True,
+    help="Destination file (file mode) or directory (directory mode).",
+)
+def normalize(input_path: Path, output: Path):
+    """Quantize floating-point noise in DSL YAML files.
+
+    INPUT_PATH may be a single YAML file or a directory.
+
+    File mode: normalizes INPUT_PATH and writes to --output (a file path).
+
+    Directory mode: walks INPUT_PATH, normalizes every .yaml file, and
+    mirrors the directory structure under --output.
+    """
+    try:
+        if input_path.is_dir():
+            written = normalize_directory(input_path, output)
+            click.echo(f"✓ Normalized {len(written)} file(s) → {output}")
+        else:
+            normalize_file(input_path, output)
+            click.echo(f"✓ Normalized {input_path.name} → {output}")
+    except Exception as exc:
+        click.echo(f"✗ Error: {exc}", err=True)
+        import traceback
+
         traceback.print_exc()
         sys.exit(1)
