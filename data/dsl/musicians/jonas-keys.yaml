@@ -1,0 +1,48 @@
+# Jonas keys — extracted from 2024-03-29 Live.snap ch13, A.8
+# B160 comp (optical-style), SOUL EQ — routed to Rhythm buses (not Melodic),
+# preserved as-is from source: Jonas played comping/rhythmic keys role
+mute_groups: [worship]
+name: Jonas Keys
+color: 1
+icon: 0
+preamp_gain: 33
+fader: 0.0
+
+processing:
+  filters:
+    hpf_on: true
+    hpf_freq: 124.4
+    tilt_on: false
+
+  eq:
+    on: true
+    model: SOUL
+    lf: 2
+    lg: -0.1
+    lmf: 3.8
+    lmf3: true
+    lmq: 5
+    lmg: -1.4
+    hmf: 3.7
+    hmf3: false
+    hmq: 5
+    hmg: 1.4
+    hf: 8
+    hg: 0
+
+  dynamics:
+    on: true
+    model: B160
+    gain: 5
+    thr: 0.167
+    comp: 3
+
+  gate:
+    on: false
+    model: GATE
+    threshold: -33.5
+    range: 40
+    attack: 10
+    hold: 10
+    release: 199.4
+    ratio: "1:3"

@@ -1,0 +1,48 @@
+# Jonas vocal — extracted from 2024-03-29 Live.snap ch25, A.7
+# B560 (Neve-style) comp, SOUL EQ — deliberately tuned, keep as starting point
+mute_groups: [worship]
+name: Jonas
+color: 1
+icon: 0
+preamp_gain: 25.5
+fader: 0.0
+
+processing:
+  filters:
+    hpf_on: true
+    hpf_freq: 100.2
+    tilt_on: false
+
+  eq:
+    on: true
+    model: SOUL
+    lf: 2
+    lg: -2.0
+    lmf: 3
+    lmf3: true
+    lmq: 5
+    lmg: -0.5
+    hmf: 2.9
+    hmf3: false
+    hmq: 5
+    hmg: 0.4
+    hf: 8
+    hg: 0
+
+  dynamics:
+    on: true
+    model: B560
+    gain: 0
+    thr: 7
+    ratio: 2
+    easy: true
+
+  gate:
+    on: true
+    model: GATE
+    threshold: -40
+    range: 40
+    attack: 10
+    hold: 10
+    release: 199.4
+    ratio: "1:3"

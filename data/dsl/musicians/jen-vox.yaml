@@ -1,0 +1,46 @@
+# Jen's vocal — extracted from Jen.snap ch25, A.7
+mute_groups: [worship]
+name: Jen
+color: 1
+icon: 113
+fader: -0.41
+preamp_gain: 33
+
+processing:
+  filters:
+    hpf_on: true
+    hpf_freq: 100.2
+    tilt_on: false
+
+  eq:
+    on: true
+    model: SOUL
+    lf: 2
+    lg: 0
+    lmf: 5.8
+    lmf3: true
+    lmq: 5
+    lmg: -0.8
+    hmf: 3.2
+    hmf3: false
+    hmq: 5
+    hmg: 1.6
+    hf: 8
+    hg: 0.6
+
+  dynamics:
+    on: true
+    model: LA
+    ingain: 48
+    peak: 44
+    mode: COMP
+
+  gate:
+    on: false
+    model: GATE
+    threshold: -43
+    range: 40
+    attack: 10
+    hold: 10
+    release: 199.4
+    ratio: "1:2"

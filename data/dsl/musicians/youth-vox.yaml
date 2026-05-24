@@ -1,0 +1,45 @@
+# Youth singer - wired dynamic (e.g. SM58); standard worship vocal chain.
+# Six identical channels in the Youth assembly. No phantom power required.
+# Pre-amp gain capped at 45.5 (house max for this template).
+mute_groups: [worship]
+name: Youth
+color: 1
+icon: 0
+preamp_gain: 45.5
+fader: 0.0
+
+processing:
+  filters:
+    hpf_on: true
+    hpf_freq: 100.2
+    tilt_on: false
+
+  eq:
+    on: true
+    model: STD
+    low_shelf:
+      gain: 0
+      freq: 200
+    bands:
+      - { freq: 300,  gain: -1.5 }   # reduce low-mid mud
+      - { freq: 1000, gain: 0 }       # flat midrange — tune in soundcheck
+      - { freq: 3000, gain: 0 }       # presence — tune in soundcheck
+      - { freq: 8000, gain: 0 }       # air — tune in soundcheck
+    high_shelf:
+      gain: 0
+      freq: 10000
+
+  dynamics:
+    on: true
+    model: LA
+    ingain: 45
+    peak: 40
+    mode: COMP
+
+  gate:
+    on: true
+    model: PSE
+    threshold: -22
+    depth: 15
+    fast: false
+    peak: false

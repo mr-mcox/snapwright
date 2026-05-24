@@ -256,11 +256,10 @@ class TestPersonalMixerUSRSources:
         usr = rendered["ae_data"]["io"]["in"]["USR"]["1"]
         assert usr["user"] == {"grp": "CH", "in": 5, "tap": "PRE", "lr": "L+R"}
 
-    def test_lead1_usr2_priscilla_post(self, rendered):
-        """Lead 1 → priscilla-vox (ch26), tap POST from infrastructure."""
+    def test_lead1_usr2_off(self, rendered):
+        """Lead 1 unassigned (no lead vocalist on James team) → USR.2 stays OFF."""
         usr = rendered["ae_data"]["io"]["in"]["USR"]["2"]
-        assert usr["user"]["in"] == 26
-        assert usr["user"]["tap"] == "POST"
+        assert usr["user"]["grp"] == "OFF"
 
     def test_lead2_usr3_james_vox_post(self, rendered):
         """Lead 2 → james-vox (ch25), tap POST from infrastructure."""

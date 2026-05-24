@@ -68,8 +68,12 @@ class TestChannelTagsJamesAssembly:
         return render_assembly(JAMES_ASSEMBLY)
 
     def test_worship_channels_have_m8(self, snap):
-        """Channels 1-8, 13-16, 25-28 belong to mute group 8 (Worship)."""
-        worship_channels = [1, 2, 3, 4, 5, 6, 7, 8, 13, 14, 15, 16, 25, 26, 27, 28]
+        """Worship channels belong to mute group 8 (Worship)."""
+        worship_channels = [
+            1, 2, 3, 4, 5, 6, 7, 8,
+            13, 14, 15, 16, 18,
+            25, 27, 28, 29, 30,
+        ]
         for ch_num in worship_channels:
             tags = snap["ae_data"]["ch"][str(ch_num)].get("tags")
             assert tags == "#M8", f"ch{ch_num}: expected '#M8', got {tags!r}"
@@ -84,8 +88,8 @@ class TestChannelTagsJamesAssembly:
         """Channels not declared in the assembly keep tags = ''."""
         non_assembly = [
             9, 10, 11, 12,
-            17, 18, 19, 20, 21, 22, 23, 24,
-            31, 32, 33, 34, 35, 36,
+            17, 19, 20, 21, 22, 23, 24,
+            26, 31, 32, 34, 35, 36,
         ]
         for ch_num in non_assembly:
             tags = snap["ae_data"]["ch"][str(ch_num)].get("tags")

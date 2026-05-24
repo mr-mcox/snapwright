@@ -1,0 +1,46 @@
+mute_groups: [worship]
+name: Elizabeth
+color: 1
+icon: 113
+fader: -10.06
+preamp_gain: 45.5
+trim: 3.9
+
+processing:
+  filters:
+    hpf_on: true
+    hpf_freq: 100.2
+    tilt_on: false
+
+  eq:
+    on: true
+    model: SOUL
+    lf: 2
+    lg: -2
+    lmf: 5.8
+    lmf3: false
+    lmq: 5
+    lmg: -2
+    hmf: 3.0
+    hmf3: false
+    hmq: 5
+    hmg: 0
+    hf: 8
+    hg: 0
+
+  dynamics:
+    on: true
+    model: LA
+    ingain: 40
+    peak: 20
+    mode: COMP
+
+  gate:
+    on: true
+    model: GATE
+    threshold: -38.5
+    range: 40
+    attack: 10
+    hold: 10
+    release: 199.4
+    ratio: "1:3"

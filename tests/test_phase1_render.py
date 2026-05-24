@@ -18,7 +18,7 @@ ASSEMBLY = Path("data/dsl/teams/james/assembly.yaml")
 REFERENCE = Path("data/reference/sunday-starters/James.snap")
 
 # Channels we fully specify in the DSL (others keep Base.snap defaults)
-DSL_CHANNELS = [1, 2, 3, 4, 5, 6, 7, 8, 13, 14, 16, 25, 26, 27, 28, 37, 38]
+DSL_CHANNELS = [1, 2, 3, 4, 5, 6, 7, 8, 13, 14, 16, 25, 27, 28, 37, 38]
 
 # Relative tolerance for numeric comparisons (3 significant figures)
 REL_TOL = 0.001
@@ -66,10 +66,12 @@ def test_render_completes(rendered):
         (3, "Tom"),
         (5, "Bass"),
         (13, "James"),
+        (18, "Guitar"),
         (25, "James"),
-        (26, "Pricilla"),
         (27, "Anna"),
         (28, "Yolaine"),
+        (29, "Kana"),
+        (30, "Elizabeth"),
         (37, "Handheld"),
         (38, "Headset"),
     ],
@@ -97,8 +99,10 @@ def test_fader_within_tolerance(rendered, reference, ch_num):
         (1, "A", 2),
         (2, "A", 3),
         (13, "A", 14),
+        (18, "A", 19),
         (25, "A", 10),
-        (26, "A", 11),
+        (29, "A", 16),
+        (30, "A", 17),
         (37, "A", 32),
     ],
 )
@@ -121,8 +125,10 @@ def test_input_routing(rendered, reference, ch_num, expected_grp, expected_in):
         (6, "E88"),
         (13, "PULSAR"),
         (14, "SOUL"),
+        (18, "SOUL"),
         (25, "SOUL"),
-        (26, "SOUL"),
+        (29, "SOUL"),
+        (30, "SOUL"),
     ],
 )
 def test_eq_model(rendered, ch_num, expected_model):

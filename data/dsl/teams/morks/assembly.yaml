@@ -1,0 +1,242 @@
+team_name: Mork Team
+
+# ---------------------------------------------------------------------------
+# Lineup:
+#   GilSoo Mork  — Piano (ch13, A.1)
+#   Beth Mork    — Keys/Vocals (ch15 keys, ch26 vox; A.7 / A.8)
+#   Violet       — Vocals (ch27, A.12)
+#   Andy         — Guitar/Vocals (ch14 guitar, ch25 vox; A.9 / A.10)
+#   Ava Levin    — Bass (ch5, A.6)
+#   Drums        — TBD (ch1–4 placeholders, muted; unmute + tune when confirmed)
+#
+# Stage patch follows Matt_Morks_Base.snap layout.
+# Input A.11 (was Neenah) and A.13 (was Piano Vox) are physically open;
+# not patched in this assembly.
+#
+# Monitor topology (derived from Matt_Morks_Base.snap historical sends):
+#   monitor_1  →  GilSoo's area   (stage-box A.3)
+#   monitor_2  →  shared/center   (stage-box A.4)
+#   monitor_3  →  Beth's area     (stage-box A.5)
+#   monitor_4  →  rhythm/drums    (stage-box A.6)
+# ---------------------------------------------------------------------------
+
+musicians:
+  # --- Drums (TBD — channels muted until drummer is confirmed) ---
+  kick:
+    inherits:
+      - musicians/kick.yaml
+    mute: true
+    sends:
+      drums: -5.5
+
+  snare:
+    inherits:
+      - musicians/snare.yaml
+    mute: true
+    sends:
+      drums: 0.10
+
+  tom:
+    inherits:
+      - musicians/tom.yaml
+    mute: true
+    sends:
+      drums: -13.60
+
+  overhead:
+    inherits:
+      - musicians/overhead.yaml
+    mute: true
+    sends:
+      drums: -1.70
+
+  # --- Bass (Ava Levin) ---
+  bass:
+    inherits:
+      - musicians/bass.yaml
+    name: Ava
+    sends:
+      inst_house: -10.12    # from Matt_Morks_Base.snap historical routing
+      inst_stream: -4.40
+
+  # --- Piano (GilSoo Mork) ---
+  piano:
+    inherits:
+      - musicians/piano.yaml
+    main_on: false
+    sends:
+      mel_house: -7.06    # from Matt_Morks_Base.snap historical routing
+      mel_stream: -4.40
+
+  # --- Guitar (Andy) ---
+  andy-guitar:
+    inherits:
+      - musicians/guitar.yaml
+    name: Andy Gui
+    preamp_gain: 23       # from Matt_Morks_Base.snap A.9 gain
+    main_on: false
+    sends:
+      inst_house: -7.40
+      inst_stream: -0.41
+
+  # --- Keys (Beth Mork) ---
+  beth-keys:
+    inherits:
+      - musicians/piano.yaml
+    name: Keys
+    preamp_gain: 25.5     # from Matt_Morks_Base.snap A.7 gain
+    main_on: false
+    sends:
+      mel_house: -10.12   # from Matt_Morks_Base.snap historical routing
+      mel_stream: 0.00
+      reverb_medium: -16.58
+
+  # --- Vocals ---
+  andy-vox:
+    inherits:
+      - musicians/andy-vox.yaml
+    sends:
+      vocals: -5.02       # historical lead-bus level from Matt_Morks_Base.snap
+      delay_slap: -20.00
+      reverb_medium: -15.00
+
+  beth-vox:
+    inherits:
+      - musicians/beth-vox.yaml
+    sends:
+      vocals: -9.05       # historical back-vox level from Matt_Morks_Base.snap
+      back_vox: 0.00
+      reverb_medium: -12.00
+
+  violet-vox:
+    inherits:
+      - musicians/violet-vox.yaml
+    sends:
+      vocals: -8.84       # historical back-vox level from Matt_Morks_Base.snap
+      back_vox: 0.00
+      reverb_medium: -12.00
+
+  # --- Infra spares ---
+  handheld:
+    mute: false
+
+  headset:
+    mute: false
+
+# ---------------------------------------------------------------------------
+# Physical channel layout
+# ---------------------------------------------------------------------------
+
+channels:
+  # Bank 1: Drums (TBD — muted)
+  1:  kick
+  2:  snare
+  3:  tom
+  4:  overhead
+  5:  bass
+  # Bank 2: Instruments
+  13: piano
+  14: andy-guitar
+  15: beth-keys
+  # Bank 3: Vocals
+  25: andy-vox
+  26: beth-vox
+  27: violet-vox
+  # Infra spares
+  37: handheld
+  38: headset
+
+inputs:
+  kick:         2     # A.2
+  snare:        3     # A.3
+  overhead:     4     # A.4
+  tom:          5     # A.5
+  bass:         6     # A.6
+  beth-keys:    7     # A.7
+  beth-vox:     8     # A.8
+  andy-guitar:  9     # A.9
+  andy-vox:     10    # A.10
+  # A.11: open (was Neenah)
+  violet-vox:   12    # A.12
+  # A.13: open (was Piano Vox — GilSoo does not sing)
+  piano:        1     # A.1
+
+buses:
+  1:  drums
+  2:  inst_house
+  3:  inst_stream
+  4:  mel_house
+  5:  mel_stream
+  6:  vocals
+  9:  delay_slap
+  10: reverb_medium
+  11: reverb_long
+  12: back_vox
+  13: monitor_1
+  14: monitor_2
+  15: monitor_3
+  16: monitor_4
+
+# ---------------------------------------------------------------------------
+# Monitor sends — starting values from Matt_Morks_Base.snap.
+# Drum monitor sends omitted (TBD with drummer).
+# Bass monitor sends estimated (not in historical snap).
+# ---------------------------------------------------------------------------
+
+monitors:
+  monitor_1:    # GilSoo's area
+    piano:         -5.84
+    andy-guitar:   -9.26
+    beth-keys:     -9.55
+    andy-vox:      -4.43
+    beth-vox:      -4.82
+    violet-vox:    -4.14
+    handheld:      -10.60
+    headset:       -30.20
+
+  monitor_2:    # shared / center mix
+    bass:          -10.00   # estimated — no historical data
+    piano:         -7.10
+    andy-guitar:   -9.53
+    beth-keys:     -9.54
+    andy-vox:      -4.19
+    beth-vox:      -4.65
+    violet-vox:    -4.73
+    handheld:      -11.53
+    headset:       -29.53
+
+  monitor_3:    # Beth's area
+    piano:         -7.16
+    andy-guitar:   -9.51
+    beth-keys:     -9.72
+    andy-vox:      -6.90
+    beth-vox:       0.53
+    violet-vox:    -5.98
+    handheld:      -12.19
+    headset:       -29.59
+
+  monitor_4:    # rhythm / drums area
+    bass:          -6.00    # estimated — no historical data
+    piano:         -6.77
+    andy-guitar:   -6.89
+    beth-keys:     -10.70
+    andy-vox:       0.23
+    beth-vox:      -12.01
+    violet-vox:    -11.45
+    handheld:      -12.30
+    headset:       -29.98
+
+# ---------------------------------------------------------------------------
+# Personal mixer (P16) — slot labels match infrastructure.yaml topology.
+# Congas and Other Inst slots omitted (no players this team).
+# Lead 2 slot omitted (no dedicated second lead — Beth sings but is back vox).
+# ---------------------------------------------------------------------------
+personal_mixer:
+  Bass:       [bass]
+  Drum Set:   [kick, snare, tom, overhead]
+  Lead 1:     [andy-vox]
+  Back Vox:   [beth-vox, violet-vox]
+  Piano:      [piano]
+  Keys:       [beth-keys]
+  Guitars:    [andy-guitar]
+  Wireless:   [handheld, headset]

@@ -1,0 +1,43 @@
+mute_groups: [worship]
+name: Kana
+color: 1
+icon: 113
+fader: -15.92
+preamp_gain: 40.5
+
+processing:
+  filters:
+    hpf_on: true
+    hpf_freq: 100.2
+    tilt_on: false
+
+  eq:
+    on: true
+    model: SOUL
+    lf: 2
+    lg: -2
+    lmf: 5.8
+    lmf3: false
+    lmq: 5
+    lmg: -2
+    hmf: 3.0
+    hmf3: false
+    hmq: 5
+    hmg: 0
+    hf: 8
+    hg: 0
+
+  dynamics:
+    on: true
+    model: LA
+    ingain: 40
+    peak: 20
+    mode: COMP
+
+  gate:
+    on: true
+    model: PSE
+    threshold: -18.5
+    depth: 12
+    fast: false
+    peak: false

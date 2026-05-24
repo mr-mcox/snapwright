@@ -1,0 +1,44 @@
+# Justin's vocal — generic male vocal starting point; tune in rehearsal
+mute_groups: [worship]
+name: Justin
+color: 1
+icon: 0
+preamp_gain: 38
+fader: 0.0
+
+processing:
+  filters:
+    hpf_on: true
+    hpf_freq: 100.2
+    tilt_on: false
+
+  eq:
+    on: true
+    model: SOUL
+    lf: 2
+    lg: 0
+    lmf: 5.7
+    lmf3: true
+    lmq: 5
+    lmg: -1.0
+    hmf: 2.5
+    hmf3: false
+    hmq: 5
+    hmg: 0.5
+    hf: 8
+    hg: 0
+
+  dynamics:
+    on: true
+    model: LA
+    ingain: 50
+    peak: 45
+    mode: COMP
+
+  gate:
+    on: true
+    model: PSE
+    threshold: -19
+    depth: 15
+    fast: false
+    peak: false

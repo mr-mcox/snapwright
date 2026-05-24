@@ -25,22 +25,25 @@ JAMES_ASSEMBLY = Path("data/dsl/teams/james/assembly.yaml")
 
 # musician_name -> (slot, expected_name, expected_icon, expected_gain)
 _JAMES_SLOT_CHECKS = [
-    ("piano",         1,  "Piano",    400,  38.0),
-    ("kick",          2,  "Kick",     200,  28.0),
-    ("snare",         3,  "Snare",    202,  15.5),
-    ("overhead",      4,  "Overhead", 210,  33.0),
-    ("tom",           5,  "Tom",      208,  18.0),
-    ("bass",          6,  "Bass",     302,  15.5),
-    ("conga-1",       7,  "Conga 1",  215,  28.0),
-    ("conga-2",       8,  "Conga 2",  215,  30.5),
-    ("bongos",        9,  "Bongos",   216,  23.0),
-    ("james-vox",     10, "James",    0,    38.0),
-    ("priscilla-vox", 11, "Pricilla", 0,    33.0),
-    ("anna-vox",      12, "Anna",     0,    45.5),
-    ("yolaine-vox",   13, "Yolaine",  0,    45.5),
-    ("james-guitar",  14, "James",    306,  23.0),
-    ("headset",       31, "Headset",  105,  35.5),
-    ("handheld",      32, "Handheld", 102,  30.5),
+    ("piano",          1,  "Piano",     400,  38.0),
+    ("kick",           2,  "Kick",      200,  28.0),
+    ("snare",          3,  "Snare",     202,  15.5),
+    ("overhead",       4,  "Overhead",  210,  33.0),
+    ("tom",            5,  "Tom",       208,  18.0),
+    ("bass",           6,  "Bass",      302,  15.5),
+    ("conga-1",        7,  "Conga 1",   215,  28.0),
+    ("conga-2",        8,  "Conga 2",   215,  30.5),
+    ("bongos",         9,  "Bongos",    216,  23.0),
+    ("james-vox",      10, "James",     0,    38.0),
+    ("anna-vox",       12, "Anna",      0,    45.5),
+    ("yolaine-vox",    13, "Yolaine",   0,    45.5),
+    ("james-guitar",   14, "James",     306,  23.0),
+    ("kana-vox",       16, "Kana",      113,  40.5),
+    ("elizabeth-vox",  17, "Elizabeth", 113,  45.5),
+    ("guitar",         19, "Guitar",    304,  40.5),
+    ("area-mic",       20, "area mic",  112,  43.0),
+    ("headset",        31, "Headset",   105,  35.5),
+    ("handheld",       32, "Handheld",  102,  30.5),
 ]
 
 
@@ -91,8 +94,8 @@ def test_slot_gain(io_a, musician, slot, expected_name, expected_icon, expected_
 # Unassigned slots keep Init.snap defaults
 # ---------------------------------------------------------------------------
 
-# Slots 19-30 are not in the James assembly
-_UNASSIGNED_SLOTS = list(range(19, 31))
+# Slot 11 (was priscilla-vox) and slots 21-30 are not in the James assembly
+_UNASSIGNED_SLOTS = [11] + list(range(21, 31))
 
 
 @pytest.mark.parametrize("slot", _UNASSIGNED_SLOTS)

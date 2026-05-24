@@ -1,0 +1,47 @@
+# Acoustic guitar — extracted from Jen.snap ch13 (ACOUSTIC, A.11)
+mute_groups: [worship]
+name: Acoustic
+color: 1
+icon: 304
+preamp_gain: 38
+
+processing:
+  filters:
+    hpf_on: true
+    hpf_freq: 100.2
+    tilt_on: false
+
+  eq:
+    on: true
+    model: E88
+    lf: 2
+    lg: -1.6
+    lq: LOW
+    lt: SHELV
+    lmf: 3
+    lmg: -0.6
+    lmq: 5
+    hmf: 3.1
+    hmg: 1.5
+    hmq: 5
+    hf: 6.2
+    hg: 1.6
+    hq: LOW
+    ht: SHELV
+
+  dynamics:
+    on: true
+    model: LA
+    ingain: 50
+    peak: 70
+    mode: COMP
+
+  gate:
+    on: true
+    model: GATE
+    threshold: -51
+    range: 40
+    attack: 10
+    hold: 10
+    release: 199.4
+    ratio: "1:3"

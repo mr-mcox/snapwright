@@ -1,0 +1,47 @@
+# Violet — backing vocal, wired dynamic mic
+# Extracted preamp gain from Matt_Morks_Base.snap (A.12 = 30.5 dB).
+# EQ/dynamics modeled on existing female backing-vocal pattern (SOUL + LA comp + PSE gate);
+# starting values — tune at soundcheck.
+mute_groups: [worship]
+name: Violet
+color: 1
+icon: 113
+fader: 0.0
+preamp_gain: 30.5
+
+processing:
+  filters:
+    hpf_on: true
+    hpf_freq: 100.2
+    tilt_on: false
+
+  eq:
+    on: true
+    model: SOUL
+    lf: 2
+    lg: 0
+    lmf: 5.5
+    lmf3: false
+    lmq: 5
+    lmg: -1.2
+    hmf: 3.2
+    hmf3: false
+    hmq: 5
+    hmg: 0.6
+    hf: 8
+    hg: 0
+
+  dynamics:
+    on: true
+    model: LA
+    ingain: 40
+    peak: 30
+    mode: COMP
+
+  gate:
+    on: true
+    model: PSE
+    threshold: -15
+    depth: 15
+    fast: false
+    peak: false

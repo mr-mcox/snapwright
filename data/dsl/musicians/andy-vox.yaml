@@ -1,0 +1,47 @@
+# Andy — lead vocal, wired dynamic mic
+# Extracted preamp gain from Matt_Morks_Base.snap (A.10 = 30.5 dB).
+# EQ/dynamics modeled on existing lead-vocal pattern (SOUL + LA comp + PSE gate);
+# starting values — tune at soundcheck.
+mute_groups: [worship]
+name: Andy
+color: 1
+icon: 114
+fader: -0.67       # historical fader from Matt_Morks_Base.snap
+preamp_gain: 30.5
+
+processing:
+  filters:
+    hpf_on: true
+    hpf_freq: 100.2
+    tilt_on: false
+
+  eq:
+    on: true
+    model: SOUL
+    lf: 2
+    lg: 0
+    lmf: 5.8
+    lmf3: true
+    lmq: 5
+    lmg: -1.2
+    hmf: 3.0
+    hmf3: false
+    hmq: 5
+    hmg: 0.5
+    hf: 8
+    hg: 0
+
+  dynamics:
+    on: true
+    model: LA
+    ingain: 45
+    peak: 40
+    mode: COMP
+
+  gate:
+    on: true
+    model: PSE
+    threshold: -22
+    depth: 15
+    fast: false
+    peak: false

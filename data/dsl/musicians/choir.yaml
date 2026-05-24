@@ -1,0 +1,46 @@
+# Choir mic — wired condenser; enable phantom power (48V) on each stage-box input.
+# Five identical channels in the Easter assembly. Gate is intentionally tight
+# (PSE at -22) to suppress room bleed between choir sections.
+mute_groups: [worship]
+name: Choir
+color: 1
+icon: 112
+preamp_gain: 45
+fader: 0.0
+
+processing:
+  filters:
+    hpf_on: true
+    hpf_freq: 100.2
+    tilt_on: false
+
+  eq:
+    on: true
+    model: SOUL
+    lf: 2
+    lg: 0
+    lmf: 5.7
+    lmf3: true
+    lmq: 5
+    lmg: -1.2
+    hmf: 2.5
+    hmf3: false
+    hmq: 5
+    hmg: 0.3
+    hf: 8
+    hg: 0
+
+  dynamics:
+    on: true
+    model: LA
+    ingain: 45
+    peak: 40
+    mode: COMP
+
+  gate:
+    on: true
+    model: PSE
+    threshold: -22
+    depth: 15
+    fast: false
+    peak: false

@@ -65,6 +65,15 @@ musicians:
       inst_house: -4.09
       inst_stream: 0.00
 
+  guitar:
+    inherits:
+      - musicians/guitar.yaml
+    preamp_gain: 40.5
+    main_on: false
+    sends:
+      inst_house: -0.46
+      inst_stream: -0.14
+
   flute:
     inherits:
       - musicians/flute.yaml
@@ -106,16 +115,6 @@ musicians:
       vocals: -0.35
       delay_slap: -17.97
 
-  priscilla-vox:
-    inherits:
-      - musicians/priscilla-vox.yaml
-    sends:
-      vocals: -0.45
-      stage_feed: -19.36
-      delay_slap: -52.54
-      reverb_medium: -10.76
-      back_vox: -0.54
-
   anna-vox:
     inherits:
       - musicians/anna-vox.yaml
@@ -134,11 +133,38 @@ musicians:
       reverb_medium: -8.40
       back_vox: 0.21
 
+  kana-vox:
+    inherits:
+      - musicians/kana-vox.yaml
+    mute: true
+    sends:
+      vocals: 0.23
+      stage_feed: -11.62
+      reverb_medium: -7.91
+      back_vox: -0.09
+
+  elizabeth-vox:
+    inherits:
+      - musicians/elizabeth-vox.yaml
+    mute: true
+    sends:
+      vocals: 0.23
+      stage_feed: -11.62
+      reverb_medium: -27.42
+      back_vox: -0.09
+
   handheld:
     mute: false   # spare mic, unmuted on this team
 
   headset:
     mute: false   # spare mic, unmuted on this team
+
+  area-mic:
+    inherits:
+      - musicians/area-mic.yaml
+    preamp_gain: 43
+    trim: 9
+    fader: -6.57
 
   piano:
     inherits:
@@ -161,16 +187,19 @@ channels:
   # Bank 2: Instruments
   13: james-guitar
   14: flute
+  15: piano
   16: violin
+  18: guitar
   # Bank 3: Vocals
   25: james-vox
-  26: priscilla-vox
   27: anna-vox
   28: yolaine-vox
-  # Spares
+  29: kana-vox
+  30: elizabeth-vox
+  # Spares / infrastructure
+  33: area-mic
   37: handheld
   38: headset
-  15: piano
 
 inputs:
   kick:          2
@@ -182,12 +211,15 @@ inputs:
   conga-2:       8
   bongos:        9
   james-guitar:  14
+  guitar:        19
   flute:         15
   violin:        18
   james-vox:     10
-  priscilla-vox: 11
   anna-vox:      12
   yolaine-vox:   13
+  kana-vox:      16
+  elizabeth-vox: 17
+  area-mic:      20
   # handheld/headset: input routing defined in infrastructure.yaml infra_channels
   piano:         1
 
@@ -216,11 +248,12 @@ monitors:
   monitor_1:
     bass:          -0.56
     james-guitar:  -6.75
+    guitar:        -0.04
     flute:         -8.78
     violin:        3.20
     james-vox:     0.16
-    priscilla-vox: -6.22
     anna-vox:      -6.03
+    kana-vox:      -6.83
     handheld:      -10.60
     headset:       -30.20
 
@@ -230,23 +263,26 @@ monitors:
     conga-2:       -21.33
     bongos:        -21.76
     james-guitar:  0.75
+    guitar:        -0.03
     flute:         -7.84
     violin:        -11.52
     james-vox:     0.46
-    priscilla-vox: -0.34
     anna-vox:      5.26
     yolaine-vox:   5.83
+    kana-vox:      0.33
+    elizabeth-vox: 0.21
     handheld:      -11.53
     headset:       -29.53
 
   monitor_3:
     james-guitar:  -7.56
+    guitar:        0.08
     flute:         -5.73
     violin:        2.02
     james-vox:     1.55
-    priscilla-vox: 2.19
     anna-vox:      -9.41
     yolaine-vox:   -10.74
+    elizabeth-vox: -9.76
     handheld:      -12.19
     headset:       -29.59
 
@@ -256,10 +292,10 @@ monitors:
     conga-2:       -0.27
     bongos:        -5.40
     james-guitar:  -12.21
+    guitar:        -10.16
     flute:         -9.82
     violin:        1.57
     james-vox:     -2.41
-    priscilla-vox: -1.38
     anna-vox:      -17.50
     yolaine-vox:   -16.11
     handheld:      -12.30
@@ -273,12 +309,10 @@ monitors:
 personal_mixer:
   Bass:       [bass]
   Drum Set:   [kick, snare, tom, overhead]
-  Lead 1:     [priscilla-vox]
-  Lead 2:     [james-vox]
-  Back Vox:   [anna-vox, yolaine-vox]
+  Lead 2:    [james-vox]
+  Back Vox:   [anna-vox, yolaine-vox, kana-vox, elizabeth-vox]
   Piano:      [piano]
-  Guitars:    [james-guitar, violin]
+  Guitars:    [james-guitar, guitar, violin]
   Other Inst: [flute]
   Wireless:   [handheld, headset]
   # Congas: omitted — no conga players on P16 this week
-  # Keys: omitted — no keys player on James team

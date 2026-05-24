@@ -1,0 +1,11 @@
+# Mark's bass — personal overlay; inherits bass.yaml in assembly.
+# Mark.snap (2025-04-20) confirmed same STD EQ; using LA comp from Easter
+# baseline as production-ready starting point (comp was off in Mark.snap).
+# No overrides needed — mark-bass.yaml exists to track Mark-specific
+# adjustments over time.
+mute_groups: [worship]
+name: Bass
+color: 9
+icon: 302
+preamp_gain: 15.5
+fader: 0.0
