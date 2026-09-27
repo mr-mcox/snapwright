@@ -1,0 +1,6 @@
+# Todd's guitar — shares DI input with todd-banjo (A.8)
+# Inherits guitar.yaml processing (SOUL EQ, B560 comp, GATE gate).
+# Override name to distinguish from generic Guitar channel.
+inherits:
+  - musicians/guitar.yaml
+name: Todd Guitar

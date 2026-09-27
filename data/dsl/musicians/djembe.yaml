@@ -1,0 +1,50 @@
+# Djembe — West African hand drum, close-miked at the head.
+# Percussive with strong bass and sharp slap tones.
+# Modeled on bongos.yaml but with more low-end headroom (lower HPF, E88 EQ).
+mute_groups: [worship]
+name: Djembe
+color: 1
+icon: 216
+fader: 0.0
+preamp_gain: 23
+
+processing:
+  filters:
+    hpf_on: true
+    hpf_freq: 60.0
+    tilt_on: false
+
+  eq:
+    on: true
+    model: E88
+    lf: 2
+    lg: 0.5
+    lq: LOW
+    lt: SHELV
+    lmf: 3
+    lmg: 0
+    lmq: 5
+    hmf: 5
+    hmg: 0
+    hmq: 5
+    hf: 7
+    hg: 0
+    hq: LOW
+    ht: SHELV
+
+  dynamics:
+    on: true
+    model: LA
+    ingain: 40
+    peak: 20
+    mode: COMP
+
+  gate:
+    on: true
+    model: GATE
+    threshold: -38
+    range: 40
+    attack: 10
+    hold: 10
+    release: 199.4
+    ratio: "1:4"

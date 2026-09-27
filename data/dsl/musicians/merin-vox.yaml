@@ -1,0 +1,46 @@
+# Merin — backing vocal
+# New player, no historical snap data available.
+# Defaults modeled after other back-vox members (anna-vox / yolaine-vox pattern).
+mute_groups: [worship]
+name: Merin
+color: 1
+icon: 113
+fader: 0.00
+preamp_gain: 40
+
+processing:
+  filters:
+    hpf_on: true
+    hpf_freq: 100.2
+    tilt_on: false
+
+  eq:
+    on: true
+    model: SOUL
+    lf: 2
+    lg: 0
+    lmf: 2.5
+    lmf3: false
+    lmq: 5
+    lmg: -1.2
+    hmf: 3.0
+    hmf3: false
+    hmq: 5
+    hmg: 0.6
+    hf: 8
+    hg: 0
+
+  dynamics:
+    on: true
+    model: LA
+    ingain: 40
+    peak: 22
+    mode: COMP
+
+  gate:
+    on: true
+    model: PSE
+    threshold: -12
+    depth: 15
+    fast: false
+    peak: false

@@ -1,0 +1,6 @@
+# Carole's flute — shares mic input with carole-vox (A.9)
+# Inherits flute.yaml processing (SOUL EQ, no dynamics/gate by default).
+# Override name to distinguish from generic Flute channel.
+inherits:
+  - musicians/flute.yaml
+name: Carole Flute

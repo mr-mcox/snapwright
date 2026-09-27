@@ -426,7 +426,7 @@ buses:
     tags: "#D5"
 
   # --- Monitor buses 13-16 (do NOT route to house; route to stream at -144) ---
-  # Monitor faders are session-adjusted (not set here — Init.snap default stands)
+  # Monitor faders pinned at -10 dB to prevent feedback
 
   # Bus 13: Monitor/1 — stage monitor mix 1
   # Has EQ band freq corrections vs Init.snap defaults (set when operator configured monitoring)
@@ -435,6 +435,7 @@ buses:
     color: 1
     icon: 520
     led: false
+    fdr: -10.0
     eq:
       bands:
         4: { freq: 1795.374634 }   # band 4 freq differs from Init default
@@ -451,6 +452,7 @@ buses:
     color: 1
     icon: 520
     led: false
+    fdr: -10.0
     main:
       1: { on: false }
       2: { on: true, lvl: -144 }
@@ -463,6 +465,7 @@ buses:
     color: 1
     icon: 521
     led: false
+    fdr: -10.0
     main:
       1: { on: false }
       2: { on: true, lvl: -144 }
@@ -475,6 +478,7 @@ buses:
     color: 1
     icon: 521
     led: false
+    fdr: -10.0
     main:
       1: { on: false }
       2: { on: true, lvl: -144 }

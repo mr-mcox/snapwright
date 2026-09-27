@@ -1,0 +1,248 @@
+team_name: Justin Team
+
+# ---------------------------------------------------------------------------
+# Lineup:
+#   Justin       — Lead Vocal  (ch27, A.14) — console label "pj" = Pastor Justin
+#   Glory        — Vocal       (ch25, A.12) — muted by default; add when present
+#   Gracie       — Vocal       (ch26, A.13)
+#   Anna         — Vocal       (ch29, A.16)
+#   Chia         — Vocal BG    (ch28, A.18) — runs -15 dB under the mix; very light
+#   Piano        — Keys        (ch15, A.1)  — melodic buses, not rhythm
+#   E-Guitar     — Electric    (ch18, A.9)  — optional; muted by default
+#   Guitar       — Acoustic    (ch17, A.10) — optional; muted by default
+#   Drums        — ch1–4, at unity; expect drummer most weeks
+#
+# Source: Sunday Starters/Justin.snap (2026-04-26 backup).
+#   — Bus layout uses melodic buses (4/5) for piano, distinct from rhythm (2/3).
+#   — Vocals go straight to bus 6; no back_vox bus separation on this team.
+#   — No reverb_medium sends on vocals (dry vocal mix is Justin's preference).
+# ---------------------------------------------------------------------------
+
+musicians:
+  # --- Drums ---
+  kick:
+    inherits:
+      - musicians/kick.yaml
+    fader: 0.0
+    sends:
+      drums: -5.5
+
+  snare:
+    inherits:
+      - musicians/snare.yaml
+    fader: 0.0
+    sends:
+      drums: 0.10
+
+  tom:
+    inherits:
+      - musicians/tom.yaml
+    fader: 0.0
+    sends:
+      drums: -13.60
+
+  overhead:
+    inherits:
+      - musicians/overhead.yaml
+    fader: 0.0
+    sends:
+      drums: -1.70
+
+  # --- Bass (muted by default) ---
+  bass:
+    inherits:
+      - musicians/bass.yaml
+    sends:
+      inst_house: -11.0
+      inst_stream: 0.0
+
+  # --- Keys (main instrument on this team) ---
+  # Piano uses the melodic buses (4/5), not the rhythm buses (2/3).
+  # inst_house send omitted — piano runs clean through melodic path only.
+  piano:
+    inherits:
+      - musicians/piano.yaml
+    sends:
+      melodic_house: -7.8
+      melodic_stream: -8.2
+      reverb_medium: -23.0
+
+  # --- Guitar (optional — muted by default) ---
+  guitar:
+    inherits:
+      - musicians/guitar.yaml
+    mute: true
+    sends:
+      inst_house: -5.7
+      inst_stream: 0.9
+
+  # --- E-Guitar (optional — muted by default) ---
+  e-guitar:
+    inherits:
+      - musicians/guitar.yaml
+    name: E-Guitar
+    mute: true
+    sends:
+      inst_house: -8.2
+      inst_stream: -9.9
+
+  # --- Vocals ---
+  # All vocalists go to bus 6 (Vocals) at unity; no back_vox bus used on this team.
+  # Justin is the lead — gets slap delay.
+  justin-vox:
+    inherits:
+      - musicians/justin-vox.yaml
+    sends:
+      vocals: -0.1
+      delay_slap: -14.8
+
+  glory-vox:
+    inherits:
+      - musicians/glory-vox.yaml
+    mute: true # add to mix when present
+    sends:
+      vocals: -0.1
+
+  gracie-vox:
+    inherits:
+      - musicians/gracie-vox.yaml
+    sends:
+      vocals: -0.1
+
+  anna-vox:
+    inherits:
+      - musicians/anna-vox.yaml
+    sends:
+      vocals: -0.1
+
+  # Chia sits significantly lower in the vocals bus — she's a gentle BG voice.
+  chia-vox:
+    inherits:
+      - musicians/chia-vox.yaml
+    sends:
+      vocals: -15.4
+
+  # --- Infra spares ---
+  handheld:
+    mute: false
+
+  headset:
+    mute: false
+
+# ---------------------------------------------------------------------------
+# Physical channel layout
+# ---------------------------------------------------------------------------
+
+channels:
+  # Bank 1: Drums + Bass
+  1: kick
+  2: snare
+  3: tom
+  4: overhead
+  5: bass
+  # Bank 2: Keys + Guitars
+  15: piano
+  17: guitar
+  18: e-guitar
+  # Bank 3: Vocals
+  25: glory-vox
+  26: gracie-vox
+  27: justin-vox
+  28: chia-vox
+  29: anna-vox
+  # Infra spares
+  37: handheld
+  38: headset
+
+inputs:
+  kick: 2 # A.2
+  snare: 3 # A.3
+  overhead: 4 # A.4
+  tom: 5 # A.5
+  bass: 6 # A.6
+  piano: 1 # A.1
+  e-guitar: 9 # A.9
+  guitar: 10 # A.10
+  glory-vox: 12 # A.12
+  gracie-vox: 13 # A.13
+  justin-vox: 14 # A.14 ("pj" in stage-box labels)
+  anna-vox: 16 # A.16
+  chia-vox: 18 # A.18
+
+buses:
+  1: drums
+  2: inst_house
+  3: inst_stream
+  4: melodic_house
+  5: melodic_stream
+  6: vocals
+  9: delay_slap
+  10: reverb_medium
+  11: reverb_long
+  13: monitor_1
+  14: monitor_2
+  15: monitor_3
+  16: monitor_4
+
+# ---------------------------------------------------------------------------
+# Monitor sends — from Justin.snap analysis.
+# All values are absolute (no musician-file monitor defaults set yet).
+# Monitor 1 + 2: near-unity for all main vocalists (they share FOH mix).
+# Monitor 3: very low for all vocalists (-21 dB) — mostly instruments.
+# Monitor 4: moderate for all vocalists (-10 dB), piano only send (-4.9 dB).
+# Chia's monitors are unique (she runs her own mix level).
+# ---------------------------------------------------------------------------
+
+monitors:
+  monitor_1:
+    e-guitar: -17.4
+    glory-vox: -0.3
+    gracie-vox: -0.3
+    justin-vox: -0.3
+    chia-vox: -19.2
+    anna-vox: -0.3
+    handheld: -10.60
+    headset: -30.20
+
+  monitor_2:
+    e-guitar: -17.3
+    glory-vox: -0.3
+    gracie-vox: -0.3
+    justin-vox: -0.3
+    chia-vox: -12.8
+    anna-vox: -0.3
+    handheld: -11.53
+    headset: -29.53
+
+  monitor_3:
+    e-guitar: -18.3
+    glory-vox: -21.5
+    gracie-vox: -21.5
+    justin-vox: -21.5
+    chia-vox: -18.0
+    anna-vox: -21.5
+    handheld: -12.19
+    headset: -29.59
+
+  monitor_4:
+    piano: -4.9
+    e-guitar: -17.8
+    glory-vox: -10.6
+    gracie-vox: -10.6
+    justin-vox: -10.6
+    chia-vox: -14.1
+    anna-vox: -10.6
+    handheld: -12.30
+    headset: -29.98
+
+# ---------------------------------------------------------------------------
+# Personal mixer (P16)
+# ---------------------------------------------------------------------------
+personal_mixer:
+  Drum Set: [kick, snare, tom, overhead]
+  Bass: [bass]
+  Lead 2: [justin-vox]
+  Back Vox: [glory-vox, gracie-vox, anna-vox, chia-vox]
+  Piano: [piano]
+  Guitars: [guitar, e-guitar]
+  Wireless: [handheld, headset]

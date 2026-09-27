@@ -1,0 +1,46 @@
+# Linnea — backing vocal
+# From Levin.snap input A.8, gain 40.5. Channel strip carried James-base processing.
+# HPF set to ~147 Hz as found in the Levin.snap back-vox channel for that slot.
+mute_groups: [worship]
+name: Linnea
+color: 1
+icon: 113
+fader: 0.00
+preamp_gain: 40.5
+
+processing:
+  filters:
+    hpf_on: true
+    hpf_freq: 147.8
+    tilt_on: false
+
+  eq:
+    on: true
+    model: SOUL
+    lf: 2
+    lg: 0
+    lmf: 2.5
+    lmf3: false
+    lmq: 5
+    lmg: -1.2
+    hmf: 3.0
+    hmf3: false
+    hmq: 5
+    hmg: 0.6
+    hf: 8
+    hg: 0
+
+  dynamics:
+    on: true
+    model: LA
+    ingain: 40
+    peak: 22
+    mode: COMP
+
+  gate:
+    on: true
+    model: PSE
+    threshold: -12
+    depth: 15
+    fast: false
+    peak: false

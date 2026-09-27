@@ -1,0 +1,48 @@
+# Todd's banjo — shared DI input with todd-guitar (ch14/ch15)
+# Tuned for banjo's bright, percussive attack. E88 EQ, LA comp, GATE.
+mute_groups: [worship]
+name: Todd Banjo
+color: 1
+icon: 304
+preamp_gain: 38
+
+processing:
+  filters:
+    hpf_on: true
+    hpf_freq: 100.2
+    tilt_on: false
+
+  eq:
+    on: true
+    model: E88
+    lf: 2
+    lg: -1.0
+    lq: LOW
+    lt: SHELV
+    lmf: 3
+    lmg: -0.5
+    lmq: 5
+    hmf: 3.1
+    hmg: 1.0
+    hmq: 5
+    hf: 6.2
+    hg: 0.5
+    hq: LOW
+    ht: SHELV
+
+  dynamics:
+    on: true
+    model: LA
+    ingain: 45
+    peak: 40
+    mode: COMP
+
+  gate:
+    on: true
+    model: GATE
+    threshold: -48
+    range: 40
+    attack: 10
+    hold: 10
+    release: 199.4
+    ratio: "1:3"

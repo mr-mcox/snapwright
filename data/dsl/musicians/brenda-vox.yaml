@@ -1,0 +1,56 @@
+# Brenda vocal — composite from two sources:
+#   Matt_Brenda_Base.snap ch28 (A.10):  preamp gain 35.5, fader -0.71, flat STD EQ, no comp
+#   old library Brenda.chn (fw 1.12.8): E88 EQ dialed in, 9000C comp, gate at -47 dB
+# Brenda.chn processing is more developed; used as the EQ/dynamics baseline.
+# Preamp gain and color taken from Matt_Brenda_Base (live session values).
+# She hasn't played recently — treat as a solid starting point, check gain at soundcheck.
+mute_groups: [worship]
+name: Brenda
+color: 3
+icon: 100
+preamp_gain: 35.5
+fader: 0.0
+
+processing:
+  filters:
+    hpf_on: true
+    hpf_freq: 99.5
+    tilt_on: false
+
+  eq:
+    on: true
+    model: E88
+    lf: 2
+    lg: -3.1
+    lq: LOW
+    lt: SHELV
+    lmf: 3
+    lmg: -0.9
+    lmq: 5
+    hmf: 5
+    hmg: 0.6
+    hmq: 5
+    hf: 7
+    hg: 0.5
+    hq: LOW
+    ht: SHELV
+
+  dynamics:
+    on: true
+    model: 9000C
+    gain: 0
+    thr: -10
+    ratio: 2.8
+    fast: false
+    rel: 211.6
+    peak: false
+
+  gate:
+    on: true
+    model: GATE
+    threshold: -47
+    range: 40
+    attack: 10
+    hold: 10
+    release: 199.4
+    ratio: "1:2"
