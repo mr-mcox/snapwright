@@ -23,28 +23,28 @@ musicians:
   kick:
     inherits:
       - musicians/kick.yaml
-    fader: 0.0
+    
     sends:
       drums: -5.5
 
   snare:
     inherits:
       - musicians/snare.yaml
-    fader: 0.0
+    
     sends:
       drums: 0.10
 
   tom:
     inherits:
       - musicians/tom.yaml
-    fader: 0.0
+    
     sends:
       drums: -13.60
 
   overhead:
     inherits:
       - musicians/overhead.yaml
-    fader: 0.0
+    
     sends:
       drums: -1.70
 
