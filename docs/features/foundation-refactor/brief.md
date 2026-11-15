@@ -3,7 +3,7 @@ feature: foundation-refactor
 date: 2026-09-27
 commit: HEAD
 branch: main
-status: orienting
+status: done
 read-when: "starting implementation — this is step 1 of the consolidation sequence"
 ---
 
