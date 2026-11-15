@@ -134,8 +134,6 @@ buses:
   1:  drums
   2:  inst_house
   3:  inst_stream
-  4:  mel_house
-  5:  mel_stream
   6:  vocals
   9:  delay_slap
   10: reverb_medium
