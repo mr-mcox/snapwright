@@ -17,6 +17,7 @@ import copy
 import json
 from pathlib import Path
 from typing import Any
+from snapwright.dsl.constants import MONITOR_BUS_NUMBERS
 
 import yaml
 
@@ -471,7 +472,7 @@ def _build_infra_channel_sends(sends_cfg: dict) -> dict:
             sends[bus_key]["lvl"] = float(send_cfg)
             sends[bus_key]["on"] = True
             if bus_num is not None:
-                sends[bus_key]["mode"] = "PRE" if bus_num >= 13 else "POST"
+                sends[bus_key]["mode"] = "PRE" if bus_num in MONITOR_BUS_NUMBERS else "POST"
 
     return sends
 

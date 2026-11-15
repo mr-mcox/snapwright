@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import copy
 from pathlib import Path
+from snapwright.dsl.constants import MONITOR_BUS_NUMBERS
 
 import yaml as _yaml
 
@@ -611,7 +612,7 @@ def _apply_sends(
 ) -> None:
     """Build the complete send dict for this channel from resolved sends.
 
-    PRE mode is used for monitor buses (physical bus number >= 13).
+    PRE mode is used for monitor buses (physical bus number in MONITOR_BUS_NUMBERS).
     POST mode is used for submix/FX buses (physical bus number < 13).
     Logical names not found in bus_by_name are silently ignored (allows
     musician files to reference buses that only exist on some teams).
@@ -629,7 +630,7 @@ def _apply_sends(
         bus_key = bus_by_name.get(logical_name)
         if bus_key is None:
             continue  # silently skip — this bus isn't in this team's assembly
-        is_monitor = int(bus_key) >= 13
+        is_monitor = int(bus_key) in MONITOR_BUS_NUMBERS
         sends[bus_key]["on"] = True
         sends[bus_key]["lvl"] = level
         sends[bus_key]["mode"] = "PRE" if is_monitor else "POST"
