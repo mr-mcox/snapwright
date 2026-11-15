@@ -52,6 +52,6 @@ This project uses the `coding-workflow` skill with agent briefs per feature.
 Feature briefs live at `docs/features/<name>/brief.md`. The brief is the plan —
 read it, implement against its constraints, escalate at its triggers.
 
-Active feature work and dependencies: `docs/features/README.md`
+Active feature work: `ls docs/features/` for briefs in flight; `docs/CURRENT.md` names the current tip.
 Project history and phase narrative: `docs/ROADMAP.md`
 Architecture decisions with rationale: `docs/decisions.md`

@@ -184,3 +184,12 @@
 **Decision**: User Signal assignments (which musician feeds which personal mixer channel) belong in the team assembly. AES50 A.33-48 output routing (which slots carry USR vs MTX signals) and matrix bus names/stems are infrastructure. The assembly maps logical musician names to USR slots; the renderer resolves to physical channel numbers.
 **Rationale**: USR source assignments change per team (Lead 1 = Priscilla in James's team, CH 27 in Priscilla's team) and are easily forgotten when lineup changes. The output routing structure is identical across all configured teams. This split matches the existing infrastructure-vs-team pattern.
 **Category**: escalated
+### 2026-03-12 — Infra-owned channels render as a pre-pass, not pass-through
+**Decision**: Infrastructure channels (starting with handheld/headset, extended by later features) are rendered from their musician templates *before* team assembly runs. The assembly renderer starts each channel from the post-infra `ae_data.ch` state rather than raw Init.snap `channel_defaults`, so infra config persists as the base for team overrides.
+**Rationale**: Config that's constant across all teams (EQ, dynamics, routing for house mics) belongs at the infrastructure layer, not duplicated or forgotten in each team assembly. This established the pattern later features (kit/piano channels) extend.
+**Category**: escalated
+
+### 2026-03-12 — Opaque sidecar files for high-relationship Wing config blobs
+**Decision**: Wing JSON with many implicit internal relationships (e.g. `ce_data.user` bank content) is extracted verbatim from a reference snapshot into sidecar files (`data/dsl/user_banks/*.json`) rather than modeled field-by-field in DSL YAML. The renderer loads and places these opaquely.
+**Rationale**: Full modeling is high-effort with no near-term benefit when the content doesn't vary by team. Sidecar files stay readable, are regenerable from any reference snap, and can be modeled incrementally later if a real need appears. Same pattern as FX preset blobs.
+**Category**: autonomous

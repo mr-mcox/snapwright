@@ -101,7 +101,7 @@ The domain is understood, the renderer is solid, and the remaining work decompos
 parallel features with light dependencies.
 
 **Workflow**: `coding-workflow` skill with agent briefs per feature.  
-**Feature map**: `docs/features/README.md`  
+**Feature map**: `ls docs/features/` for briefs in flight; `docs/CURRENT.md` names the current tip
 **Session management**: `/coding-workflow` prompt template  
 
 ### Foundation features (fix existing gaps)
@@ -132,6 +132,6 @@ Close the loop: diff → DSL updates → regenerate.
 - `data/reference/Base.snap` — BCF base configuration
 - `data/reference/Init.snap` — Factory-initialized Wing snapshot
 - `data/reference/sunday-starters/James.snap` — primary reference for steel thread
-- `docs/features/README.md` — feature map with dependencies
+- `ls docs/features/` for briefs in flight; `docs/decisions.md` for durable rationale
 - `docs/investigations/` — Phase 3 pre-investigations (A through E)
 - Project brief: `/Users/mcox/Downloads/wing-snapshot-dsl-project-brief.md`
