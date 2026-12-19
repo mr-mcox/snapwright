@@ -1,1 +1,1 @@
-Orient control-surface now that the canonical bus layout has landed; reassess the legacy brief before committing to dynamic User 1 generation.
+Orient infra-channels now that canonical buses and dynamic User 1 have landed; ensure infra-owned piano spatial-FX sends still populate the team User 1 layout.
