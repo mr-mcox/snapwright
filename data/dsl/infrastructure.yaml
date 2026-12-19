@@ -8,7 +8,7 @@
 # (model, threshold, attack, release, bands, high_shelf, etc.) translated by
 # infrastructure.py. Wing-native field names remain only where translation is
 # deferred (icon numbers, color numbers) or explicitly out of scope (FX preset
-# blobs). See docs/learnings/infra-dsl-vocabulary.md for the full picture.
+# blobs). See docs/architecture/dsl-vocabulary.md (G8).
 
 # ===========================================================================
 # FX slots — bus-wired effects only
@@ -563,7 +563,8 @@ mains:
 # ===========================================================================
 # AUX outputs — hardware labels and structural defaults
 # Send modes (POST for buses 1-12, PRE for 13-16) applied by renderer to all
-# aux channels as a fixed infrastructure patch (see decisions.md).
+# aux channels as a fixed infrastructure patch, not per-aux YAML — every team
+# uses the same modes, and Init.snap's (PRE 1-8, GRP 9-10, POST 11-16) are wrong.
 # ===========================================================================
 
 aux:

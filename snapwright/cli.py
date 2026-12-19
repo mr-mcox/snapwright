@@ -5,18 +5,13 @@ from pathlib import Path
 
 import click
 
-from snapwright.coverage import (
-    DEFAULT_ASSEMBLY,
-    REPORT_PATH,
-    build_coverage_report,
-    format_summary_table,
-    write_report,
-)
 from snapwright.dsl.renderer import render_assembly
 from snapwright.evolution.diff import diff_snap_files
 from snapwright.evolution.patterns import find_patterns
 from snapwright.evolution.report import render_report
 from snapwright.normalize import normalize_directory, normalize_file
+
+OUTPUT_DIR = Path("output")
 
 
 @click.group()
@@ -31,7 +26,7 @@ def main():
     "-o",
     type=click.Path(path_type=Path),
     default=None,
-    help="Output .snap path. Defaults to <assembly_dir>/<team_name>.snap",
+    help="Output .snap path. Defaults to output/<team_name>.snap",
 )
 def render(assembly: Path, output: Path | None):
     """Render a team assembly to a Wing .snap file.
@@ -45,7 +40,7 @@ def render(assembly: Path, output: Path | None):
         team_slug = asm_def.team_name.lower().replace(" ", "-")
 
         if output is None:
-            output = assembly.parent / f"{team_slug}.snap"
+            output = OUTPUT_DIR / f"{team_slug}.snap"
 
         snap = render_assembly(assembly, output)
         n_channels = sum(1 for ch in snap["ae_data"]["ch"].values() if ch.get("name"))
@@ -69,7 +64,7 @@ def render(assembly: Path, output: Path | None):
     "-o",
     type=click.Path(path_type=Path),
     default=None,
-    help="Output markdown report path. Defaults to evolution-report.md.",
+    help="Output markdown report path. Defaults to output/evolution-report.md.",
 )
 @click.option(
     "--min-occurrences",
@@ -94,7 +89,7 @@ def analyze_evolution(
     recurring patterns worth promoting into the template.
     """
     if output is None:
-        output = Path("evolution-report.md")
+        output = OUTPUT_DIR / "evolution-report.md"
 
     try:
         click.echo(f"Baseline: {baseline.name}")
@@ -117,51 +112,10 @@ def analyze_evolution(
             min_occurrences=min_occurrences,
         )
 
+        output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(report)
         click.echo(f"\n✓ Report written to {output}")
 
-    except Exception as exc:
-        click.echo(f"✗ Error: {exc}", err=True)
-        import traceback
-
-        traceback.print_exc()
-        sys.exit(1)
-
-
-@main.command()
-@click.argument(
-    "assembly",
-    type=click.Path(exists=True, path_type=Path),
-    default=None,
-    required=False,
-)
-@click.option(
-    "--output",
-    "-o",
-    type=click.Path(path_type=Path),
-    default=None,
-    help=f"JSON report output path. Defaults to {REPORT_PATH}",
-)
-def coverage(assembly: Path | None, output: Path | None):
-    """Generate a renderer coverage report.
-
-    Renders Init.snap + infrastructure.yaml + ASSEMBLY (default: james/assembly.yaml),
-    diffs the result against Init.snap at section granularity, and writes a JSON
-    report. Prints a summary table to stdout.
-
-    The JSON report is the machine-readable artifact for LLM agent consumption.
-    Run the /snapwright-coverage-summary prompt to generate docs/coverage.md from it.
-    """
-    asm_path = assembly or DEFAULT_ASSEMBLY
-    out_path = output or REPORT_PATH
-
-    try:
-        click.echo(f"Rendering {asm_path} against Init.snap...")
-        report = build_coverage_report(asm_path)
-        write_report(report, out_path)
-        click.echo(f"✓ Report written to {out_path}")
-        click.echo()
-        click.echo(format_summary_table(report))
     except Exception as exc:
         click.echo(f"✗ Error: {exc}", err=True)
         import traceback
