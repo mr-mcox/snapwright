@@ -20,7 +20,7 @@ snapshots are generated files that volunteers load on Sunday.
 
 ## Volatile — expected to churn. Don't stabilize, don't abstract, don't build on it.
 - **V1** Complexity levels and strategy profiles → open-questions O1
-- **V2** Bus layout (which buses exist, their numbering) → in-flight feature work
+- **V2** Bus layout (which buses exist, their numbering) → current contract in `tests/test_infrastructure.py` and `tests/test_team_consolidation.py`
 - **V3** Control surface and user layers (`ce_data.layer`, `ce_data.user`)
 - **V4** Which channels infrastructure owns (kit and piano extraction in flight)
 - **V5** Monitor levels and logic → open-questions O2

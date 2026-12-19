@@ -23,8 +23,8 @@
   "4": {
     "led": false,
     "col": 1,
-    "enc": {"mode": "FDR",  "name": "Back Fx",   "ch": 60},
-    "bu":  {"mode": "SOF",  "name": "Send",       "ch": 60},
-    "bd":  {"mode": "OFF",  "name": ""}
+    "enc": {"mode": "OFF", "name": ""},
+    "bu":  {"mode": "OFF", "name": ""},
+    "bd":  {"mode": "OFF", "name": ""}
   }
 }

@@ -254,6 +254,14 @@ class TestInfrastructureBuses:
         assert postins["ins"] == "FX1"
         assert postins["on"] is True
 
+    def test_fx_return_main_levels_and_sends(self):
+        snap = snap_template()
+        for i in range(9, 12):
+            bus = snap["ae_data"]["bus"][str(i)]
+            assert abs(bus["main"]["1"]["lvl"]) <= 0.1
+            assert bus["main"]["2"]["lvl"] == -10
+            assert all(not send["on"] for send in bus["send"].values())
+
 
 class TestInfrastructureMain:
     """Main outputs must be configured from infrastructure.yaml."""
@@ -297,13 +305,12 @@ class TestInfrastructureCfg:
         snap = snap_template()
         assert snap["ae_data"]["cfg"]["talk"]["assign"] == "CH40"
 
-    def test_talkback_monitors_active(self):
-        snap = snap_template()
-        talk_a = snap["ae_data"]["cfg"]["talk"]["A"]
-        assert talk_a["B13"] is True
-        assert talk_a["B14"] is True
-        assert talk_a["B15"] is True
-        assert talk_a["B16"] is True
+    def test_talkback_targets_monitor_buses_5_to_8(self):
+        talk_a = snap_template()["ae_data"]["cfg"]["talk"]["A"]
+        for bus in range(5, 9):
+            assert talk_a[f"B{bus}"] is True
+        for bus in range(13, 17):
+            assert talk_a[f"B{bus}"] is False
         assert talk_a["busdim"] == 20
 
     def test_mon_dim_zero(self):
@@ -624,12 +631,12 @@ class TestControlSurfaceUserBanks:
         """Layer 1 strip 1 enc must be SSND (monitor send level)."""
         layer1 = self._user(snap_template())["1"]
         assert layer1["1"]["enc"]["mode"] == "SSND"
-        assert layer1["1"]["enc"]["send"] == "BUS13"
+        assert layer1["1"]["enc"]["send"] == "BUS5"
 
     def test_layer1_monitors_all_four_strips(self):
-        """Layer 1 (monitors) must have 4 strips with SSND enc to BUS13-16."""
+        """Layer 1 has four send controls for monitor buses 5-8."""
         layer1 = self._user(snap_template())["1"]
-        for i, bus in enumerate(["BUS13", "BUS14", "BUS15", "BUS16"], start=1):
+        for i, bus in enumerate(["BUS5", "BUS6", "BUS7", "BUS8"], start=1):
             actual = layer1[str(i)]["enc"]["send"]
             assert actual == bus, (
                 f"Layer 1 strip {i} enc.send={actual}, expected {bus}"
@@ -641,11 +648,23 @@ class TestControlSurfaceUserBanks:
         assert layer2["1"]["enc"]["mode"] == "FDR"
         assert layer2["1"]["enc"]["ch"] == 25
 
+    def test_layer2_retired_back_vox_control_is_off(self):
+        strip = self._user(snap_template())["2"]["2"]
+        assert strip["enc"]["mode"] == "OFF"
+        assert strip["bu"]["mode"] == "OFF"
+        assert strip["bd"]["mode"] == "OFF"
+
     def test_layer3_fx_sends_delay(self):
         """Layer 3 strip 1 enc must be SSND to BUS9 (Delay/Slap)."""
         layer3 = self._user(snap_template())["3"]
         assert layer3["1"]["enc"]["mode"] == "SSND"
         assert layer3["1"]["enc"]["send"] == "BUS9"
+
+    def test_layer3_retired_back_vox_control_is_off(self):
+        strip = self._user(snap_template())["3"]["4"]
+        assert strip["enc"]["mode"] == "OFF"
+        assert strip["bu"]["mode"] == "OFF"
+        assert strip["bd"]["mode"] == "OFF"
 
     def test_layer4_dca_fx(self):
         """Layer 4 strip 1 enc must be DCA mode for FX DCA."""
@@ -672,6 +691,14 @@ class TestInfraChannels:
 
     def test_ch38_name(self):
         assert self._rendered()["ae_data"]["ch"]["38"]["name"] == "Headset"
+
+    def test_ordinary_channel_omitted_main_on_does_not_reach_house(self):
+        assert self._rendered()["ae_data"]["ch"]["1"]["main"]["1"]["on"] is False
+
+    def test_direct_main_infrastructure_channels_remain_enabled(self):
+        channels = self._rendered()["ae_data"]["ch"]
+        for ch_num in ["37", "38", "39"]:
+            assert channels[ch_num]["main"]["1"]["on"] is True
 
     # Use James assembly as the test vehicle.
     @staticmethod

@@ -9,9 +9,9 @@
   "2": {
     "led": false,
     "col": 1,
-    "enc": {"mode": "FDR",  "name": "Back Vox",  "ch": 53},
-    "bu":  {"mode": "INS1", "name": "Reverb",     "ch": 53},
-    "bd":  {"mode": "INS2", "name": "Chorus",     "ch": 53}
+    "enc": {"mode": "OFF", "name": ""},
+    "bu":  {"mode": "OFF", "name": ""},
+    "bd":  {"mode": "OFF", "name": ""}
   },
   "3": {
     "led": false,

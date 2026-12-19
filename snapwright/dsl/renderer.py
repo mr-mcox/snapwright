@@ -147,7 +147,9 @@ def _render(assembly: AssemblyDef, dsl_root: Path) -> dict:
     # Build musician-to-channel reverse map for the monitors offset pass.
     # Seed with infrastructure channel names so monitor sends work for
     # channels like handheld/headset even if not listed in assembly.channels.
-    musician_to_ch: dict[str, int] = dict(get_infra_channel_names())
+    infra_channel_names = get_infra_channel_names()
+    infra_channel_numbers = set(infra_channel_names.values())
+    musician_to_ch: dict[str, int] = dict(infra_channel_names)
     musician_to_ch.update(
         {name: num for num, name in assembly.channels.items()}
     )
@@ -167,6 +169,11 @@ def _render(assembly: AssemblyDef, dsl_root: Path) -> dict:
         ch = copy.deepcopy(snap["ae_data"]["ch"][str(ch_num)])
         # Init keeps unused channels down; placement makes a channel active at unity.
         ch["fdr"] = 0.0
+        # Ordinary channels are off to house unless their DSL explicitly opts in.
+        # Infrastructure-owned channels preserve their rendered base so a thin
+        # team override cannot erase a canonical direct-main route.
+        if ch_num not in infra_channel_numbers:
+            ch["main"]["1"]["on"] = False
         _patch_firmware(ch)
         _apply_identity(ch, resolved)
         _apply_input(ch, assembly, musician_name)

@@ -328,7 +328,7 @@ buses:
     fdr: 0.0
     main:
       1: { on: true, lvl: 0.1 }
-      2: { on: true, lvl: -11.7 }
+      2: { on: true, lvl: -10 }
     preins: { on: true, ins: FX6 }
     postins: { on: true, ins: FX3 }
     tags: "#D5"
@@ -341,7 +341,7 @@ buses:
     fdr: -0.1
     main:
       1: { on: true, lvl: 0.1 }
-      2: { on: true, lvl: -12.2 }
+      2: { on: true, lvl: -10 }
     preins: { on: true, ins: FX5 }
     tags: "#D5"
 
@@ -353,7 +353,7 @@ buses:
     fdr: -0.54688
     main:
       1: { on: true, lvl: 0 }
-      2: { on: true, lvl: -10.96 }
+      2: { on: true, lvl: -10 }
     preins: { on: true, ins: FX2 }
     postins: { on: true, ins: NONE }
     tags: "#D5"
@@ -468,10 +468,10 @@ cfg:
   talk:
     assign: CH40
     A:
-      B13: true
-      B14: true
-      B15: true
-      B16: true
+      B5: true
+      B6: true
+      B7: true
+      B8: true
       busdim: 20      # dim monitor buses by 20 dB when talkback is active
 
   # Monitoring section: headphones listen to stream (MAIN.2), dim/pfldim=0
