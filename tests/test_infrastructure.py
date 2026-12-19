@@ -714,7 +714,7 @@ class TestInfraChannels:
     def test_ch38_name(self):
         assert self._rendered()["ae_data"]["ch"]["38"]["name"] == "Headset"
 
-    # Use James assembly as the test vehicle; Priscilla also exercises this path.
+    # Use James assembly as the test vehicle.
     @staticmethod
     def _rendered():
         from snapwright.dsl.renderer import render_assembly

@@ -2,7 +2,6 @@ mute_groups: [worship]
 name: Kana
 color: 1
 icon: 113
-fader: -15.92
 preamp_gain: 40.5
 
 processing:

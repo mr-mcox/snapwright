@@ -3,7 +3,6 @@ mute_groups: [worship]
 name: Jen
 color: 1
 icon: 113
-fader: -0.41
 preamp_gain: 33
 
 processing:

@@ -2,3 +2,5 @@ name: area mic
 color: 1
 icon: 112
 mute: true
+preamp_gain: 43
+trim: 9

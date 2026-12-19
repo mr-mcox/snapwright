@@ -7,13 +7,13 @@ team_name: Justin Team
 #   Gracie       — Vocal       (ch26, A.13)
 #   Anna         — Vocal       (ch29, A.16)
 #   Chia         — Vocal BG    (ch28, A.18) — runs -15 dB under the mix; very light
-#   Piano        — Keys        (ch15, A.1)  — melodic buses, not rhythm
+#   Piano        — Keys        (ch15, A.1)  — canonical instrument buses
 #   E-Guitar     — Electric    (ch18, A.9)  — optional; muted by default
 #   Guitar       — Acoustic    (ch17, A.10) — optional; muted by default
 #   Drums        — ch1–4, at unity; expect drummer most weeks
 #
 # Source: Sunday Starters/Justin.snap (2026-04-26 backup).
-#   — Bus layout uses melodic buses (4/5) for piano, distinct from rhythm (2/3).
+#   — Piano uses the canonical instrument buses (2/3).
 #   — Vocals go straight to bus 6; no back_vox bus separation on this team.
 #   — No reverb_medium sends on vocals (dry vocal mix is Justin's preference).
 # ---------------------------------------------------------------------------
@@ -57,14 +57,12 @@ musicians:
       inst_stream: 0.0
 
   # --- Keys (main instrument on this team) ---
-  # Piano uses the melodic buses (4/5), not the rhythm buses (2/3).
-  # inst_house send omitted — piano runs clean through melodic path only.
   piano:
     inherits:
       - musicians/piano.yaml
     sends:
-      melodic_house: -7.8
-      melodic_stream: -8.2
+      inst_house: -7.8
+      inst_stream: 0.0
       reverb_medium: -23.0
 
   # --- Guitar (optional — muted by default) ---
@@ -74,7 +72,7 @@ musicians:
     mute: true
     sends:
       inst_house: -5.7
-      inst_stream: 0.9
+      inst_stream: 0.0
 
   # --- E-Guitar (optional — muted by default) ---
   e-guitar:
@@ -84,7 +82,7 @@ musicians:
     mute: true
     sends:
       inst_house: -8.2
-      inst_stream: -9.9
+      inst_stream: 0.0
 
   # --- Vocals ---
   # All vocalists go to bus 6 (Vocals) at unity; no back_vox bus used on this team.
@@ -173,8 +171,6 @@ buses:
   1: drums
   2: inst_house
   3: inst_stream
-  4: melodic_house
-  5: melodic_stream
   6: vocals
   9: delay_slap
   10: reverb_medium

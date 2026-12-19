@@ -1,7 +1,6 @@
 name: Headset
 color: 12
 icon: 105
-fader: -2.86
 preamp_gain: 35.5
 ptap: 4            # post-insert tap point
 preins: FX11       # DE-S2 de-esser pre-insert (deferred: slot assigned, model not yet set)

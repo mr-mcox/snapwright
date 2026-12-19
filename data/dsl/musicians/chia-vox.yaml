@@ -5,7 +5,6 @@ name: Chia
 color: 1
 icon: 0
 preamp_gain: 33
-fader: 0.0
 
 processing:
   filters:

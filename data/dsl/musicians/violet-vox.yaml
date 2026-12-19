@@ -6,7 +6,6 @@ mute_groups: [worship]
 name: Violet
 color: 1
 icon: 113
-fader: 0.0
 preamp_gain: 30.5
 
 processing:

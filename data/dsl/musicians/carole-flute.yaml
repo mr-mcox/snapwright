@@ -4,3 +4,4 @@
 inherits:
   - musicians/flute.yaml
 name: Carole Flute
+trim: 0.0

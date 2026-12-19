@@ -74,7 +74,7 @@ musicians:
     main_on: false
     sends:
       inst_house: -7.8
-      inst_stream: -8.2
+      inst_stream: 0.0
 
   # --- Todd's instruments (shared DI on A.8) ---
   todd-banjo:
@@ -83,7 +83,7 @@ musicians:
     main_on: false
     sends:
       inst_house: -5.0
-      inst_stream: -5.0
+      inst_stream: 0.0
 
   todd-guitar:
     inherits:
@@ -98,10 +98,9 @@ musicians:
     inherits:
       - musicians/carole-flute.yaml
     main_on: false
-    fader: -8.0
     sends:
       inst_house: -8.0
-      inst_stream: -4.0
+      inst_stream: 0.0
 
   # --- Vocals ---
   todd-vox:
@@ -117,7 +116,6 @@ musicians:
       - musicians/carole-vox.yaml
     sends:
       vocals: -2.0
-      back_vox: -1.0
       reverb_medium: -12.0
 
   karen-vox:
@@ -125,7 +123,6 @@ musicians:
       - musicians/karen-vox.yaml
     sends:
       vocals: -3.0
-      back_vox: 0.0
       reverb_medium: -12.0
 
   laura-vox:
@@ -133,7 +130,6 @@ musicians:
       - musicians/laura-vox.yaml
     sends:
       vocals: -3.0
-      back_vox: 0.0
       reverb_medium: -12.0
 
   patrick-vox:
@@ -141,7 +137,6 @@ musicians:
       - musicians/patrick-vox.yaml
     sends:
       vocals: -3.0
-      back_vox: 0.0
       reverb_medium: -12.0
 
   # --- Infra spares ---
@@ -203,7 +198,6 @@ buses:
   9: delay_slap
   10: reverb_medium
   11: reverb_long
-  12: back_vox
   13: monitor_1
   14: monitor_2
   15: monitor_3

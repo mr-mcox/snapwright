@@ -56,26 +56,24 @@ musicians:
     mute: true
     sends:
       inst_house: -10.00
-      inst_stream: -4.00
+      inst_stream: 0.00
 
   # --- Guitar ---
   guitar:
     inherits:
       - musicians/guitar.yaml
-    preamp_gain: 40.5     # from Levin.snap (Guitar input)
     sends:
       inst_house: -2.00
-      inst_stream: -0.20
+      inst_stream: 0.00
 
   # --- Keys ---
   keys:
     inherits:
-      - musicians/jonas-keys.yaml
+      - musicians/piano.yaml
     name: Keys
-    preamp_gain: 40.5     # from Levin.snap (Keys input)
     sends:
       inst_house: -4.00
-      inst_stream: -0.50
+      inst_stream: 0.00
 
   # --- Vocals ---
   josh-vox:
@@ -91,7 +89,6 @@ musicians:
       - musicians/jen-vox.yaml
     sends:
       vocals: -2.00
-      back_vox: -1.00
       reverb_medium: -10.00
 
   merin-vox:
@@ -99,7 +96,6 @@ musicians:
       - musicians/merin-vox.yaml
     sends:
       vocals: -3.00
-      back_vox: 0.00
       reverb_medium: -10.00
 
   linnea-vox:
@@ -107,7 +103,6 @@ musicians:
       - musicians/linnea-vox.yaml
     sends:
       vocals: -3.00
-      back_vox: 0.00
       reverb_medium: -10.00
 
   # --- Infra spares ---
@@ -161,7 +156,6 @@ buses:
   9:  delay_slap
   10: reverb_medium
   11: reverb_long
-  12: back_vox
   13: monitor_1
   14: monitor_2
   15: monitor_3

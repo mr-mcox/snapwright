@@ -5,7 +5,6 @@ mute_groups: [worship]
 name: Merin
 color: 1
 icon: 113
-fader: 0.00
 preamp_gain: 40
 
 processing:

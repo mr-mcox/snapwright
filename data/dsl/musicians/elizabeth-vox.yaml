@@ -2,7 +2,6 @@ mute_groups: [worship]
 name: Elizabeth
 color: 1
 icon: 113
-fader: -10.06
 preamp_gain: 45.5
 trim: 3.9
 

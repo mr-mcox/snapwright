@@ -34,7 +34,7 @@ musicians:
       - musicians/bass.yaml
     sends:
       inst_house: -11.18
-      inst_stream: 0.08
+      inst_stream: 0.00
 
   conga-1:
     inherits:
@@ -68,17 +68,14 @@ musicians:
   guitar:
     inherits:
       - musicians/guitar.yaml
-    preamp_gain: 40.5
     main_on: false
     sends:
       inst_house: -0.46
-      inst_stream: -0.14
+      inst_stream: 0.00
 
   flute:
     inherits:
       - musicians/flute.yaml
-    fader: -8.32
-    trim: 3.2
     main_on: false
     overrides:
       filters:
@@ -98,7 +95,7 @@ musicians:
         peak: false
     sends:
       inst_house: -5.66
-      inst_stream: -0.45
+      inst_stream: 0.00
       reverb_medium: -27.93
 
   violin:
@@ -106,7 +103,7 @@ musicians:
       - musicians/violin.yaml
     sends:
       inst_house: -0.23
-      inst_stream: -0.40
+      inst_stream: 0.00
 
   james-vox:
     inherits:
@@ -120,18 +117,14 @@ musicians:
       - musicians/anna-vox.yaml
     sends:
       vocals: 0.00
-      stage_feed: -9.99
       reverb_medium: -8.70
-      back_vox: -0.75
 
   yolaine-vox:
     inherits:
       - musicians/yolaine-vox.yaml
     sends:
       vocals: 0.23
-      stage_feed: -14.65
       reverb_medium: -8.40
-      back_vox: 0.21
 
   kana-vox:
     inherits:
@@ -139,9 +132,7 @@ musicians:
     mute: true
     sends:
       vocals: 0.23
-      stage_feed: -11.62
       reverb_medium: -7.91
-      back_vox: -0.09
 
   elizabeth-vox:
     inherits:
@@ -149,9 +140,7 @@ musicians:
     mute: true
     sends:
       vocals: 0.23
-      stage_feed: -11.62
       reverb_medium: -27.42
-      back_vox: -0.09
 
   handheld:
     mute: false   # spare mic, unmuted on this team
@@ -162,13 +151,15 @@ musicians:
   area-mic:
     inherits:
       - musicians/area-mic.yaml
-    preamp_gain: 43
-    trim: 9
-    fader: -6.57
+    sends:
+      inst_stream: 0.0
 
   piano:
     inherits:
       - musicians/piano.yaml
+    sends:
+      inst_house: -7.8
+      inst_stream: 0.0
 
 # ---------------------------------------------------------------------------
 # Physical layout — where they sit on the desk
@@ -228,11 +219,9 @@ buses:
   2:  inst_house
   3:  inst_stream
   6:  vocals
-  8:  stage_feed
   9:  delay_slap
   10: reverb_medium
   11: reverb_long
-  12: back_vox
   13: monitor_1
   14: monitor_2
   15: monitor_3

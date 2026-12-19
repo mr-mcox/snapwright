@@ -2,7 +2,6 @@ mute_groups: [worship]
 name: Yolaine
 color: 1
 icon: 0
-fader: -3.69
 preamp_gain: 45.5
 trim: 0.7
 

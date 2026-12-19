@@ -5,7 +5,6 @@ name: Jonas
 color: 1
 icon: 0
 preamp_gain: 25.5
-fader: 0.0
 
 processing:
   filters:

@@ -5,7 +5,6 @@ mute_groups: [worship]
 name: Djembe
 color: 1
 icon: 216
-fader: 0.0
 preamp_gain: 23
 
 processing:

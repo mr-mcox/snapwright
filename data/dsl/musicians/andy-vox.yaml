@@ -6,7 +6,6 @@ mute_groups: [worship]
 name: Andy
 color: 1
 icon: 114
-fader: -0.67       # historical fader from Matt_Morks_Base.snap
 preamp_gain: 30.5
 
 processing:

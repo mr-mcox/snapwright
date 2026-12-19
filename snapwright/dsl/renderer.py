@@ -163,6 +163,8 @@ def _render(assembly: AssemblyDef, dsl_root: Path) -> dict:
         resolved = resolve_musician(entry, dsl_root)
         resolved_by_ch[ch_num] = resolved
         ch = copy.deepcopy(snap["ae_data"]["ch"][str(ch_num)])
+        # Init keeps unused channels down; placement makes a channel active at unity.
+        ch["fdr"] = 0.0
         _patch_firmware(ch)
         _apply_identity(ch, resolved)
         _apply_input(ch, assembly, musician_name)

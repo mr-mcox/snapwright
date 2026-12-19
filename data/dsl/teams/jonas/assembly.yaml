@@ -17,8 +17,7 @@ team_name: Jonas Team
 #   A.9  Justin Vocal            A.12  Justin Guitar
 #   A.31 Headset  A.32 Handheld  (defined in infrastructure.yaml)
 #
-# NOTE: Jonas Keys routes to Rhythm buses (not Melodic) — preserved from source.
-# His keys role was comping/rhythmic on 03/29. Revisit if he plays melodic leads.
+# Jonas Keys now uses the canonical instrument house/stream pair.
 # ---------------------------------------------------------------------------
 
 musicians:
@@ -54,28 +53,26 @@ musicians:
       - musicians/mark-bass.yaml
     sends:
       inst_house: -19.55
-      inst_stream: 0.26
+      inst_stream: 0.00
 
   # --- Guitar (Justin) ---
   justin-guitar:
     inherits:
       - musicians/guitar.yaml
     name: Justin
-    fader: 0.0
-    preamp_gain: 28
     main_on: false
     sends:
       inst_house: -7.40
-      inst_stream: -0.41
+      inst_stream: 0.00
 
-  # --- Keys (Jonas) — Rhythm bus routing preserved from 03/29 source ---
+  # --- Keys (Jonas) ---
   jonas-keys:
     inherits:
       - musicians/jonas-keys.yaml
     main_on: false
     sends:
       inst_house: 0.10
-      inst_stream: -0.40
+      inst_stream: 0.00
 
   # --- Vocals ---
   jonas-vox:

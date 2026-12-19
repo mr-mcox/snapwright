@@ -4,7 +4,6 @@ mute_groups: [worship]
 name: Laura
 color: 1
 icon: 0
-fader: 0.0
 preamp_gain: 38
 
 processing:

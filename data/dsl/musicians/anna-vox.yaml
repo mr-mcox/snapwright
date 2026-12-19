@@ -2,7 +2,6 @@ mute_groups: [worship]
 name: Anna
 color: 1
 icon: 0
-fader: 0.34
 preamp_gain: 45.5
 
 processing:

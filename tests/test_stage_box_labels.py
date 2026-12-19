@@ -40,7 +40,7 @@ _JAMES_SLOT_CHECKS = [
     ("james-guitar",   14, "James",     306,  23.0),
     ("kana-vox",       16, "Kana",      113,  40.5),
     ("elizabeth-vox",  17, "Elizabeth", 113,  45.5),
-    ("guitar",         19, "Guitar",    304,  40.5),
+    ("guitar",         19, "Guitar",    304,  38.0),
     ("area-mic",       20, "area mic",  112,  43.0),
     ("headset",        31, "Headset",   105,  35.5),
     ("handheld",       32, "Handheld",  102,  30.5),
@@ -94,7 +94,7 @@ def test_slot_gain(io_a, musician, slot, expected_name, expected_icon, expected_
 # Unassigned slots keep Init.snap defaults
 # ---------------------------------------------------------------------------
 
-# Slot 11 (was priscilla-vox) and slots 21-30 are not in the James assembly
+# Slot 11 and slots 21-30 are not in the James assembly
 _UNASSIGNED_SLOTS = [11] + list(range(21, 31))
 
 

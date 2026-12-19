@@ -2,6 +2,7 @@ mute_groups: [worship]
 name: Guitar
 color: 1
 icon: 304
+preamp_gain: 38
 
 processing:
   filters:

@@ -5,7 +5,6 @@ mute_groups: [worship]
 name: Josh
 color: 1
 icon: 113
-fader: 0.45
 preamp_gain: 38
 
 processing:
