@@ -1,1 +1,1 @@
-docs/features/bus-layout/team-consolidation.md
+docs/features/bus-layout/physical-layout.md

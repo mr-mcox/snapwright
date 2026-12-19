@@ -672,8 +672,9 @@ class TestControlSurfaceUserBanks:
         """Layer 1 (monitors) must have 4 strips with SSND enc to BUS13-16."""
         layer1 = self._user(snap_template())["1"]
         for i, bus in enumerate(["BUS13", "BUS14", "BUS15", "BUS16"], start=1):
-            assert layer1[str(i)]["enc"]["send"] == bus, (
-                f"Layer 1 strip {i} enc.send={layer1[str(i)]['enc']['send']}, expected {bus}"
+            actual = layer1[str(i)]["enc"]["send"]
+            assert actual == bus, (
+                f"Layer 1 strip {i} enc.send={actual}, expected {bus}"
             )
 
     def test_layer2_vocals_lead_vox(self):

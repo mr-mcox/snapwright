@@ -17,9 +17,10 @@ import copy
 import json
 from pathlib import Path
 from typing import Any
-from snapwright.dsl.constants import MONITOR_BUS_NUMBERS
 
 import yaml
+
+from snapwright.dsl.constants import MONITOR_BUS_NUMBERS
 
 _INFRA_YAML_PATH = (
     Path(__file__).parent.parent.parent / "data" / "dsl" / "infrastructure.yaml"
@@ -472,7 +473,9 @@ def _build_infra_channel_sends(sends_cfg: dict) -> dict:
             sends[bus_key]["lvl"] = float(send_cfg)
             sends[bus_key]["on"] = True
             if bus_num is not None:
-                sends[bus_key]["mode"] = "PRE" if bus_num in MONITOR_BUS_NUMBERS else "POST"
+                sends[bus_key]["mode"] = (
+                    "PRE" if bus_num in MONITOR_BUS_NUMBERS else "POST"
+                )
 
     return sends
 
@@ -835,7 +838,11 @@ def _build_main_name_map(ae_mains: dict) -> dict[str, int]:
     return result
 
 
-def _resolve_strip(entry: dict, ch_name_map: dict[str, int], main_name_map: dict[str, int]) -> dict:
+def _resolve_strip(
+    entry: dict,
+    ch_name_map: dict[str, int],
+    main_name_map: dict[str, int],
+) -> dict:
     """Resolve a DSL strip entry dict to a Wing strip dict {type, i, dst}."""
     if "channel" in entry:
         name = entry["channel"]
@@ -863,6 +870,37 @@ def _resolve_strip(entry: dict, ch_name_map: dict[str, int], main_name_map: dict
         return dict(_OFF_STRIP)
 
 
+def _populate_user_layer_section(
+    snap: dict,
+    section_key: str,
+    section_cfg: object,
+    ch_name_map: dict[str, int],
+    main_name_map: dict[str, int],
+) -> None:
+    if not isinstance(section_cfg, dict):
+        return
+    wing_section = {"right": "R", "left": "L", "center": "C"}.get(section_key)
+    if wing_section is None:
+        return
+
+    section_data = snap["ce_data"]["layer"][wing_section]
+    selected_name = section_cfg.get("selected")
+    if selected_name:
+        sel_int = _SECTION_SEL_MAP.get(wing_section, {}).get(selected_name)
+        if sel_int is not None:
+            section_data["sel"] = sel_int
+
+    for page_name, strips in section_cfg.items():
+        if page_name == "selected" or not isinstance(strips, list):
+            continue
+        bank_key = _SECTION_BANK_KEY.get(wing_section, {}).get(page_name)
+        bank = section_data.get(bank_key) if bank_key is not None else None
+        if bank is None:
+            continue
+        for idx, strip_entry in enumerate(strips, start=1):
+            bank[str(idx)] = _resolve_strip(strip_entry, ch_name_map, main_name_map)
+
+
 def _apply_user_layers(snap: dict, infra: dict, infra_path: Path) -> None:
     """Apply user_layers config: set surface sel and populate USER bank strips."""
     user_layers = infra.get("user_layers", {})
@@ -876,37 +914,14 @@ def _apply_user_layers(snap: dict, infra: dict, infra_path: Path) -> None:
     )
     main_name_map = _build_main_name_map(snap["ae_data"].get("main", {}))
 
-    section_map = {"right": "R", "left": "L", "center": "C"}
     for section_key, section_cfg in user_layers.items():
-        if not isinstance(section_cfg, dict):
-            continue
-        wing_section = section_map.get(section_key)
-        if wing_section is None:
-            continue
-
-        section_data = snap["ce_data"]["layer"][wing_section]
-        selected_name = section_cfg.get("selected")
-
-        # Set selected bank (sel integer)
-        if selected_name:
-            sel_int = _SECTION_SEL_MAP.get(wing_section, {}).get(selected_name)
-            if sel_int is not None:
-                section_data["sel"] = sel_int
-
-        # Populate strip content for named page banks that have strip lists
-        for page_name, strips in section_cfg.items():
-            if page_name == "selected" or not isinstance(strips, list):
-                continue
-            bank_key = _SECTION_BANK_KEY.get(wing_section, {}).get(page_name)
-            if bank_key is None:
-                continue
-            bank = section_data.get(bank_key)
-            if bank is None:
-                continue
-            for idx, strip_entry in enumerate(strips, start=1):
-                resolved = _resolve_strip(strip_entry, ch_name_map, main_name_map)
-                bank[str(idx)] = resolved
-            # Remaining strips already OFF in Init.snap; no explicit fill needed.
+        _populate_user_layer_section(
+            snap,
+            section_key,
+            section_cfg,
+            ch_name_map,
+            main_name_map,
+        )
 
 
 def _apply_user_banks(snap: dict, infra: dict, infra_path: Path) -> None:
@@ -922,10 +937,12 @@ def _apply_user_banks(snap: dict, infra: dict, infra_path: Path) -> None:
     for idx, bank_name in enumerate(active, start=1):
         bank_file = banks_dir / f"{bank_name}.json"
         if not bank_file.exists():
-            raise FileNotFoundError(
+            message = (
                 f"User bank sidecar file not found: {bank_file}. "
-                f"Extract from reference snap and save as data/dsl/user_banks/{bank_name}.json"
+                "Extract from reference snap and save as "
+                f"data/dsl/user_banks/{bank_name}.json"
             )
+            raise FileNotFoundError(message)
         with bank_file.open() as f:
             bank_data = json.load(f)
         ce_user[str(idx)] = bank_data
