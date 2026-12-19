@@ -26,6 +26,20 @@ ALLOWED_BUSES = {
     "monitor_4",
 }
 
+PHYSICAL_BUSES = {
+    1: "drums",
+    2: "inst_house",
+    3: "inst_stream",
+    4: "vocals",
+    5: "monitor_1",
+    6: "monitor_2",
+    7: "monitor_3",
+    8: "monitor_4",
+    9: "delay_slap",
+    10: "reverb_medium",
+    11: "reverb_long",
+}
+
 
 def _assembly_path(team: str) -> Path:
     return TEAMS_ROOT / team / "assembly.yaml"
@@ -43,6 +57,12 @@ def test_retained_team_uses_canonical_buses_and_unity_defaults(team):
             assert resolved_sends["inst_stream"] == 0.0, musician
     for channel in assembly.channels:
         assert rendered["ae_data"]["ch"][str(channel)]["fdr"] == 0.0
+
+
+@pytest.mark.parametrize("team", RETAINED_TEAMS)
+def test_retained_team_uses_canonical_physical_bus_layout(team):
+    assembly, _ = load_assembly(_assembly_path(team))
+    assert assembly.buses == PHYSICAL_BUSES
 
 
 @pytest.mark.parametrize("team", RETAINED_TEAMS)

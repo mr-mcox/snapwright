@@ -39,8 +39,10 @@ from snapwright.wing.writer import save_snap
 # Send key constants
 # ---------------------------------------------------------------------------
 
-_MIX_SEND_KEYS = [str(i) for i in range(1, 13)]  # buses 1-12  (POST default)
-_MON_SEND_KEYS = [str(i) for i in range(13, 17)]  # buses 13-16 (PRE)
+_MIX_SEND_KEYS = [
+    str(i) for i in range(1, 17) if i not in MONITOR_BUS_NUMBERS
+]
+_MON_SEND_KEYS = [str(i) for i in sorted(MONITOR_BUS_NUMBERS)]
 _MX_SEND_KEYS = [f"MX{i}" for i in range(1, 9)]  # personal monitors (PRE + plink)
 _ALL_SEND_KEYS = _MIX_SEND_KEYS + _MON_SEND_KEYS + _MX_SEND_KEYS
 
@@ -616,7 +618,7 @@ def _apply_sends(
     """Build the complete send dict for this channel from resolved sends.
 
     PRE mode is used for monitor buses (physical bus number in MONITOR_BUS_NUMBERS).
-    POST mode is used for submix/FX buses (physical bus number < 13).
+    POST mode is used for every non-monitor bus.
     Logical names not found in bus_by_name are silently ignored (allows
     musician files to reference buses that only exist on some teams).
     """

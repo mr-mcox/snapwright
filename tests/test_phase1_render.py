@@ -12,8 +12,13 @@ import pytest
 from deepdiff import DeepDiff
 
 from snapwright.dsl.loader import load_assembly
-from snapwright.dsl.renderer import _render as render_model
-from snapwright.dsl.renderer import render_assembly
+from snapwright.dsl.renderer import (
+    _apply_sends,
+    render_assembly,
+)
+from snapwright.dsl.renderer import (
+    _render as render_model,
+)
 from snapwright.wing.parser import load_snap
 
 ASSEMBLY = Path("data/dsl/teams/james/assembly.yaml")
@@ -53,6 +58,16 @@ def test_render_completes(rendered):
     assert "ae_data" in rendered
     assert "ch" in rendered["ae_data"]
     assert len(rendered["ae_data"]["ch"]) == 40
+
+
+def test_send_defaults_follow_physical_monitor_policy():
+    ch = {}
+    _apply_sends(ch, {"monitor_1": "5", "fx": "9"}, {})
+
+    assert ch["send"]["5"]["mode"] == "PRE"
+    assert ch["send"]["8"]["mode"] == "PRE"
+    assert ch["send"]["9"]["mode"] == "POST"
+    assert ch["send"]["16"]["mode"] == "POST"
 
 
 # ---------------------------------------------------------------------------
@@ -219,14 +234,14 @@ def test_james_guitar_rhythm_house(rendered, reference):
 
 
 def test_james_vox_vocals_sub(rendered, reference):
-    r = _send_on(rendered, 25, "6")
+    r = _send_on(rendered, 25, "4")
     t = _send_on(reference, 25, "6")
     assert r["on"] is True
     assert abs(r["lvl"] - t["lvl"]) < 0.05
 
 
 def test_james_vox_monitor_1(rendered, reference):
-    r = _send_on(rendered, 25, "13")
+    r = _send_on(rendered, 25, "5")
     t = _send_on(reference, 25, "13")
     assert r["on"] is True
     assert abs(r["lvl"] - t["lvl"]) < 0.05
@@ -236,8 +251,8 @@ def test_james_vox_monitor_1(rendered, reference):
 # Bus and main faders
 # ---------------------------------------------------------------------------
 
-# Buses with explicit fdr in infrastructure.yaml (excludes bus 8 and monitors 13-16)
-INFRA_BUS_FADERS = [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12]
+# Historical parity applies only to buses whose physical role did not migrate.
+INFRA_BUS_FADERS = [1, 2, 3, 9, 10, 11]
 
 
 @pytest.mark.parametrize("bus_num", INFRA_BUS_FADERS)

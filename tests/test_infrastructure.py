@@ -122,52 +122,27 @@ class TestFirmwarePatch:
 # ---------------------------------------------------------------------------
 
 class TestInfrastructureDCA:
-    """DCA names and faders must come from infrastructure.yaml."""
+    """Only the active FX DCA differs from Init."""
 
-    def test_dca_names_set(self):
-        snap = snap_template()
-        dca = snap["ae_data"]["dca"]
-        assert dca["1"]["name"] == "Rhythm"
-        assert dca["2"]["name"] == "Inst B"
-        assert dca["3"]["name"] == "Vox B"
-        assert dca["4"]["name"] == "Leads"
+    def test_only_dca5_is_declared(self):
+        dca = snap_template()["ae_data"]["dca"]
         assert dca["5"]["name"] == "FX"
-        assert dca["6"]["name"] == "All No L"
-        assert dca["7"]["name"] == "Monitors"
-        assert dca["8"]["name"] == "DCA|8"
-
-    def test_dca_faders_at_unity(self):
-        """DCAs 1-7 should start at unity (0 dB)."""
-        snap = snap_template()
-        dca = snap["ae_data"]["dca"]
-        for i in range(1, 8):
-            fdr = dca[str(i)]["fdr"]
-            assert abs(fdr - 0.0) < 0.01, f"DCA{i} fdr={fdr}, expected ≈ 0"
-
-    def test_dca8_fader_at_minus144(self):
-        snap = snap_template()
-        assert snap["ae_data"]["dca"]["8"]["fdr"] == -144
+        assert dca["5"]["fdr"] == 0
+        for i in [1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]:
+            assert dca[str(i)]["name"] == ""
+            assert dca[str(i)]["fdr"] == -144
 
 
 class TestInfrastructureMGRP:
-    """Mute group names must come from infrastructure.yaml."""
+    """Only monitor and worship mute groups differ from Init."""
 
-    def test_mgrp_names(self):
-        snap = snap_template()
-        mgrp = snap["ae_data"]["mgrp"]
-        assert mgrp["1"]["name"] == "Rhythm"
-        assert mgrp["2"]["name"] == "Inst B"
-        assert mgrp["3"]["name"] == "Vox B"
-        assert mgrp["4"]["name"] == "Leads"
-        assert mgrp["5"]["name"] == "Inst All"
-        assert mgrp["6"]["name"] == "Vox All"
-        assert mgrp["7"]["name"] == "Monitors"
-        assert mgrp["8"]["name"] == "Worshp"
-
-    def test_mgrp8_muted(self):
-        """mgrp8 should be pre-muted (as found in reference snapshot)."""
-        snap = snap_template()
-        assert snap["ae_data"]["mgrp"]["8"]["mute"] is True
+    def test_only_monitor_and_worship_mute_groups_are_declared(self):
+        mgrp = snap_template()["ae_data"]["mgrp"]
+        for i in range(1, 7):
+            assert mgrp[str(i)]["name"] == f"MGRP.{i}"
+            assert mgrp[str(i)]["mute"] is False
+        assert mgrp["7"] == {"name": "Monitors", "mute": False}
+        assert mgrp["8"] == {"name": "Worshp", "mute": True}
 
 
 class TestInfrastructureFX:
@@ -196,12 +171,9 @@ class TestInfrastructureFX:
         fx6 = snap["ae_data"]["fx"]["6"]
         assert fx6["mdl"] == "TAP-DL"
 
-    def test_fx7_vss3_venue(self):
-        snap = snap_template()
-        fx7 = snap["ae_data"]["fx"]["7"]
-        assert fx7["mdl"] == "VSS3"
-        assert fx7.get("preset") == "Venue Warm 1"
-        assert fx7["fxmix"] == 0  # level via bus send, not mix knob
+    def test_fx7_returns_to_init_default(self):
+        fx7 = snap_template()["ae_data"]["fx"]["7"]
+        assert fx7 == {"mdl": "NONE", "fxmix": 100}
 
     def test_fx10_deesser_handheld(self):
         """FX10: DE-S2 deesser for ch37 Handheld — params verbatim from James ref."""
@@ -236,46 +208,47 @@ class TestInfrastructureFX:
 class TestInfrastructureBuses:
     """Bus names, dynamics model, and routing must come from infrastructure.yaml."""
 
-    def test_bus_led_false(self):
-        """Configured buses should have led=False.
-        Bus 8 is unconfigured, keeps led=True."""
+    def test_active_bus_layout(self):
         snap = snap_template()
-        for i in range(1, 13):
-            if i == 8:
-                continue  # bus 8 was never set up; reference has led=True
-            bus = snap["ae_data"]["bus"][str(i)]
-            assert bus["led"] is False, f"bus.{i}.led should be False"
-
+        expected = {
+            "1": "DRUMS",
+            "2": "Instruments/House",
+            "3": "Instruments/Stream",
+            "4": "Vocals",
+            "5": "Monitor/1",
+            "6": "Monitor/2",
+            "7": "Monitor/3",
+            "8": "Monitor/4",
+        }
+        actual = {key: snap["ae_data"]["bus"][key]["name"] for key in expected}
+        assert actual == expected
     def test_mix_buses_sbus_dynamics(self):
-        """Buses 1-7 must use SBUS dynamics model (enabled)."""
         snap = snap_template()
-        for i in range(1, 8):
+        for i in range(1, 5):
             dyn = snap["ae_data"]["bus"][str(i)]["dyn"]
             assert dyn["mdl"] == "SBUS", f"bus.{i}.dyn.mdl={dyn['mdl']}, expected SBUS"
             assert dyn["on"] is True, f"bus.{i}.dyn.on should be True"
-
-    def test_bus1_name_and_color(self):
+    def test_monitor_buses_do_not_route_to_mains(self):
         snap = snap_template()
-        bus1 = snap["ae_data"]["bus"]["1"]
-        assert bus1["name"] == "DRUMS"
-        assert bus1["col"] == 8
-
-    def test_monitor_buses_not_to_house(self):
-        """Monitor buses 13-16 should have main.1.on=False."""
-        snap = snap_template()
-        for i in range(13, 17):
+        for i in range(5, 9):
             bus = snap["ae_data"]["bus"][str(i)]
-            assert bus["main"]["1"]["on"] is False, f"bus.{i}.main.1.on should be False"
+            assert bus["main"]["1"]["on"] is False
+            assert bus["main"]["2"]["lvl"] == -144
 
-    def test_monitor_buses_to_stream(self):
-        """Monitor buses 13-16 should have main.2.on=True."""
+    def test_monitor_buses_belong_only_to_monitor_mute_group(self):
         snap = snap_template()
-        for i in range(13, 17):
-            bus = snap["ae_data"]["bus"][str(i)]
-            assert bus["main"]["2"]["on"] is True, f"bus.{i}.main.2.on should be True"
+        for i in range(5, 9):
+            assert snap["ae_data"]["bus"][str(i)]["tags"] == "#M7"
 
+    def test_retired_buses_keep_safe_init_identity_and_routing(self):
+        snap = snap_template()
+        for i in range(12, 17):
+            bus = snap["ae_data"]["bus"][str(i)]
+            assert bus["name"] == ""
+            assert bus["tags"] == ""
+            assert bus["main"]["1"]["on"] is True
+            assert bus["main"]["2"]["on"] is False
     def test_bus1_post_insert_fx1(self):
-        """Bus 1 should have FX1 as post-insert (drums reverb)."""
         snap = snap_template()
         postins = snap["ae_data"]["bus"]["1"]["postins"]
         assert postins["ins"] == "FX1"
@@ -436,12 +409,18 @@ class TestOutputRouting:
         """mains.2 outputs: A: 2 → {grp: MAIN, in: 2}"""
         io_out = self._io_out(snap_template())
         assert io_out["A"]["2"] == {"grp": "MAIN", "in": 2}
-        """Monitor buses 13-16 route to A.3-A.6; in derived as bus_num*2-1."""
+    def test_monitor_buses_route_to_existing_stage_box_destinations(self):
+        """Moving monitors changes bus sources, not physical output destinations."""
         io_out = self._io_out(snap_template())
-        assert io_out["A"]["3"] == {"grp": "BUS", "in": 25}  # bus 13: 13*2-1=25
-        assert io_out["A"]["4"] == {"grp": "BUS", "in": 27}  # bus 14: 14*2-1=27
-        assert io_out["A"]["5"] == {"grp": "BUS", "in": 29}  # bus 15: 15*2-1=29
-        assert io_out["A"]["6"] == {"grp": "BUS", "in": 31}  # bus 16: 16*2-1=31
+        assert io_out["A"]["3"] == {"grp": "BUS", "in": 9}
+        assert io_out["A"]["4"] == {"grp": "BUS", "in": 11}
+        assert io_out["A"]["5"] == {"grp": "BUS", "in": 13}
+        assert io_out["A"]["6"] == {"grp": "BUS", "in": 15}
+
+    def test_p16_drums_monitor_routes_to_bus8(self):
+        """The P16 Drums Mon slot follows monitor_4 to physical bus 8."""
+        io_out = self._io_out(snap_template())
+        assert io_out["A"]["48"] == {"grp": "BUS", "in": 15}
 
 
 class TestAuxDefaults:
@@ -451,24 +430,25 @@ class TestAuxDefaults:
         snap = snap_template()
         assert snap["ae_data"]["aux"]["1"]["name"] == "USB 1/2"
 
-    def test_aux_send_modes_post_for_buses_1_to_12(self):
-        """All aux channels must have POST send mode for buses 1-12."""
+    def test_aux_send_modes_post_for_non_monitor_buses(self):
+        """Aux sends use POST except for the four physical monitor buses."""
         snap = snap_template()
         for aux_num, aux in snap["ae_data"].get("aux", {}).items():
             send = aux.get("send", {})
-            for bus in [str(i) for i in range(1, 13)]:
+            non_monitors = [str(i) for i in range(1, 17) if i not in range(5, 9)]
+            for bus in non_monitors:
                 if bus in send:
                     mode = send[bus].get("mode")
                     assert mode == "POST", (
                         f"aux.{aux_num}.send.{bus}.mode={mode!r}, expected POST"
                     )
 
-    def test_aux_send_modes_pre_for_buses_13_to_16(self):
-        """All aux channels must have PRE send mode for buses 13-16."""
+    def test_aux_send_modes_pre_for_buses_5_to_8(self):
+        """Aux sends to physical monitor buses 5-8 use PRE mode."""
         snap = snap_template()
         for aux_num, aux in snap["ae_data"].get("aux", {}).items():
             send = aux.get("send", {})
-            for bus in [str(i) for i in range(13, 17)]:
+            for bus in ["5", "6", "7", "8"]:
                 if bus in send:
                     mode = send[bus].get("mode")
                     assert mode == "PRE", (
@@ -491,40 +471,18 @@ class TestAuxDefaults:
 
 
 class TestInfrastructureBusFaders:
-    """Bus faders must be set from infrastructure.yaml, not left at Init -144."""
+    """Active buses have intentional starts; retired buses keep Init defaults."""
 
-    def test_mix_buses_not_at_init_floor(self):
-        """Buses 1-7 must not be at Init default (-144 dB) after infrastructure."""
+    def test_active_bus_faders_are_not_at_init_floor(self):
         snap = snap_template()
-        for i in range(1, 8):
+        for i in range(1, 9):
             fdr = snap["ae_data"]["bus"][str(i)]["fdr"]
-            assert fdr > -10, f"bus.{i}.fdr={fdr}, expected near 0 dB (not Init -144)"
+            assert fdr > -10, f"bus.{i}.fdr={fdr}, expected active starting level"
 
-    def test_bus1_fader(self):
+    def test_retired_bus_faders_keep_init_default(self):
         snap = snap_template()
-        assert abs(snap["ae_data"]["bus"]["1"]["fdr"] - (-0.42969)) < 0.01
-
-    def test_bus6_vocals_fader(self):
-        snap = snap_template()
-        assert abs(snap["ae_data"]["bus"]["6"]["fdr"] - 2.23633) < 0.01
-
-    def test_bus8_keeps_init_floor(self):
-        """Bus 8 is unconfigured — fdr stays at Init -144."""
-        snap = snap_template()
-        assert snap["ae_data"]["bus"]["8"]["fdr"] == -144.0
-
-    def test_bus12_back_vox_fader(self):
-        """Bus 12 (Back Vox) starts at -144 dB per reference."""
-        snap = snap_template()
-        assert snap["ae_data"]["bus"]["12"]["fdr"] == -144.0
-
-    def test_monitor_buses_keep_init_default(self):
-        """Monitor buses 13-16 keep Init default (0 dB)."""
-        # Session-adjusted; infrastructure intentionally leaves them at 0.
-        snap = snap_template()
-        for i in range(13, 17):
-            fdr = snap["ae_data"]["bus"][str(i)]["fdr"]
-            assert fdr == 0.0, f"bus.{i}.fdr={fdr}, expected Init default 0.0"
+        for i in range(12, 17):
+            assert snap["ae_data"]["bus"][str(i)]["fdr"] == 0.0
 
 
 class TestInfrastructureMainFaders:

@@ -4,7 +4,7 @@ type: bearing
 date: 2026-12-19
 commit: 2d4e9da
 branch: main
-status: orienting
+status: implementing
 parent: ./bearing.md
 scouting: ./scouting.md
 ---

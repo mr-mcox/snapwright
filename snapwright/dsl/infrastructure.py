@@ -20,7 +20,7 @@ from typing import Any
 
 import yaml
 
-from snapwright.dsl.constants import MONITOR_BUS_NUMBERS
+from snapwright.dsl.constants import MONITOR_BUS_BY_NAME, MONITOR_BUS_NUMBERS
 
 _INFRA_YAML_PATH = (
     Path(__file__).parent.parent.parent / "data" / "dsl" / "infrastructure.yaml"
@@ -432,8 +432,10 @@ def _apply_cfg(ae: dict, cfg_config: dict) -> None:
 # Infrastructure channels (ch37-40)
 # ---------------------------------------------------------------------------
 
-_INFRA_CH_SEND_MIX_KEYS = [str(i) for i in range(1, 13)]   # buses 1-12: POST
-_INFRA_CH_SEND_MON_KEYS = [str(i) for i in range(13, 17)]  # buses 13-16: PRE
+_INFRA_CH_SEND_MIX_KEYS = [
+    str(i) for i in range(1, 17) if i not in MONITOR_BUS_NUMBERS
+]
+_INFRA_CH_SEND_MON_KEYS = [str(i) for i in sorted(MONITOR_BUS_NUMBERS)]
 _INFRA_CH_SEND_MX_KEYS = [f"MX{i}" for i in range(1, 9)]  # personal: PRE + plink
 
 _SEND_OFF_POST = {
@@ -449,10 +451,7 @@ _SEND_OFF_MX = {
 
 def _build_infra_channel_sends(sends_cfg: dict) -> dict:
     """Build a complete send dict for an infrastructure channel.
-
-    POST for buses 1-8, PRE for buses 9-12 (wait — ref shows POST for all 1-12)
-    Actually per the brief: "POST for buses 1-8, PRE for 13-16".
-    Buses 9-12 are also POST (they're submix/FX return buses, not monitors).
+    Monitor buses use PRE sends; every other physical bus uses POST.
     """
     sends: dict = {}
     for k in _INFRA_CH_SEND_MIX_KEYS:
@@ -581,16 +580,16 @@ def _apply_bus_outputs(ae: dict, bus_num: int, outputs: dict) -> None:
 # AUX structural defaults
 # ---------------------------------------------------------------------------
 
-_AUX_POST_BUSES = [str(i) for i in range(1, 13)]   # buses 1-12: POST
-_AUX_PRE_BUSES  = [str(i) for i in range(13, 17)]  # buses 13-16: PRE
+_AUX_POST_BUSES = [str(i) for i in range(1, 17) if i not in MONITOR_BUS_NUMBERS]
+_AUX_PRE_BUSES = [str(i) for i in sorted(MONITOR_BUS_NUMBERS)]
 
 
 def _apply_aux_structural_defaults(ae: dict) -> None:
     """Fix Init.snap aux send modes and ensure aux doesn't route to mains.
 
-    Init.snap has buses 1-8 as PRE, 9-10 as GRP, 11-16 as POST.
-    Both james and priscilla reference snaps have POST for 1-12, PRE for 13-16.
-    This is a fixed infrastructure patch (same class as firmware Q patches).
+    Init.snap's modes do not match the physical layout. The four monitor buses
+    use PRE; every submix and FX bus uses POST. This is a fixed infrastructure
+    patch (same class as firmware Q patches).
     LCL outputs are masked in the diff harness so Init.snap LCL defaults
     are not cleared here.
     """
@@ -635,13 +634,7 @@ def _deep_update(target: dict, source: dict) -> None:
 # Personal mixer (P16) — slot topology + infrastructure rendering
 # ---------------------------------------------------------------------------
 
-# Monitor logical-name → bus number. These are invariant across all teams.
-_MONITOR_BUS_NUMBERS: dict[str, int] = {
-    "monitor_1": 13,
-    "monitor_2": 14,
-    "monitor_3": 15,
-    "monitor_4": 16,
-}
+# Monitor identity is shared with channel and aux send-mode policy.
 
 def build_mgrp_slug_map(infra_path: Path | None = None) -> dict[str, int]:
     """Build a slug/name → mute-group number mapping from infrastructure.yaml.
@@ -761,11 +754,11 @@ def _apply_personal_mixer(ae: dict, infra_yaml: dict) -> None:
             io_out_a[a_key] = {"grp": "USR", "in": n}
         elif s["type"] == "monitor":
             bus_name = s["bus"] or ""
-            bus_num = _MONITOR_BUS_NUMBERS.get(bus_name)
+            bus_num = MONITOR_BUS_BY_NAME.get(bus_name)
             if bus_num is None:
                 raise ValueError(
                     f"P16 monitor slot references unknown bus {bus_name!r}. "
-                    f"Known: {list(_MONITOR_BUS_NUMBERS)}"
+                    f"Known: {list(MONITOR_BUS_BY_NAME)}"
                 )
             io_out_a[a_key] = {"grp": "BUS", "in": (bus_num * 2) - 1}
         else:  # off

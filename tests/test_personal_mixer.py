@@ -168,13 +168,13 @@ class TestPersonalMixerInfrastructure:
             if s["type"] == "individual":
                 assert io_out_a[s["a_out"]] == {"grp": "USR", "in": s["usr_num"]}
 
-    def test_io_out_monitor_slot_routes_to_bus16(self, snap):
-        """monitor_4 = bus 16, in = 16*2-1 = 31."""
+    def test_io_out_monitor_slot_routes_to_bus8(self, snap):
+        """monitor_4 = bus 8, in = 8*2-1 = 15."""
         slots = get_p16_slots(_INFRA)
         io_out_a = snap["ae_data"]["io"]["out"]["A"]
         for s in slots:
             if s["type"] == "monitor":
-                assert io_out_a[s["a_out"]] == {"grp": "BUS", "in": 31}
+                assert io_out_a[s["a_out"]] == {"grp": "BUS", "in": 15}
 
     def test_io_out_off_slots_are_off(self, snap):
         slots = get_p16_slots(_INFRA)

@@ -115,26 +115,19 @@ class TestBusTagsUndisturbed:
     def snap(self):
         return render_assembly(JAMES_ASSEMBLY)
 
-    def test_mix_buses_retain_mgrp_tags(self, snap):
-        expected = {
-            "1": "#M5",
-            "2": "#M5",
-            "3": "#M5",
-            "4": "#M5",
-            "5": "#M6",
-            "6": "#M5,#M6",
-            "7": "#M5,#M6",
-        }
-        for bus_num, tag in expected.items():
-            actual = snap["ae_data"]["bus"][bus_num].get("tags")
-            assert actual == tag, f"bus{bus_num}: expected {tag!r}, got {actual!r}"
-
-    def test_fx_return_buses_retain_dca_tags(self, snap):
-        for bus_num in ["9", "10", "11", "12"]:
+    def test_submix_buses_have_no_group_tags(self, snap):
+        for bus_num in ["1", "2", "3", "4"]:
+            actual = snap["ae_data"]["bus"][bus_num].get("tags", "")
+            assert actual == "", f"bus{bus_num}: expected '', got {actual!r}"
+        for bus_num in ["9", "10", "11"]:
             actual = snap["ae_data"]["bus"][bus_num].get("tags")
             assert actual == "#D5", f"bus{bus_num}: expected '#D5', got {actual!r}"
+    def test_monitor_buses_belong_to_monitor_mute_group(self, snap):
+        for bus_num in ["5", "6", "7", "8"]:
+            actual = snap["ae_data"]["bus"][bus_num].get("tags")
+            assert actual == "#M7", f"bus{bus_num}: expected '#M7', got {actual!r}"
 
-    def test_monitor_buses_have_empty_tags(self, snap):
-        for bus_num in ["13", "14", "15", "16"]:
+    def test_retired_buses_have_no_tags(self, snap):
+        for bus_num in ["12", "13", "14", "15", "16"]:
             actual = snap["ae_data"]["bus"][bus_num].get("tags", "")
             assert actual == "", f"bus{bus_num}: expected '', got {actual!r}"

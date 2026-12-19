@@ -194,14 +194,14 @@ buses:
   1: drums
   2: inst_house
   3: inst_stream
-  6: vocals
+  4: vocals
+  5: monitor_1
+  6: monitor_2
+  7: monitor_3
+  8: monitor_4
   9: delay_slap
   10: reverb_medium
   11: reverb_long
-  13: monitor_1
-  14: monitor_2
-  15: monitor_3
-  16: monitor_4
 
 # ---------------------------------------------------------------------------
 # Monitor sends — conservative starting values; dial in at soundcheck.
