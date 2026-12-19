@@ -30,12 +30,13 @@ Capture the intent — you'll write it to the session folder shortly.
 ### Step 2 — Gather inputs
 
 **Baseline** — accept either:
-- A DSL assembly file (`assembly.yaml`): render it first, use the output as baseline
+- A DSL assembly file (`assembly.yaml`): render it first, from the repo root, and use
+  the result as the baseline
   ```bash
-  cd /Users/mcox/dev/snapwright
-  .venv/bin/snapwright render <assembly-path> --output /tmp/baseline-rendered.snap
+  uv run snapwright render <assembly-path>
   ```
-  Then use `/tmp/baseline-rendered.snap` as the baseline.
+  This writes `output/<team>.snap` (scratch, untracked). Record which assembly and commit
+  it came from in `intent.md` — the rendered file itself is not kept.
 - A `.snap` file: use directly.
 
 **Post-service snapshots** — ask for the directory or individual paths.
@@ -58,9 +59,10 @@ Write `intent.md` with: date, frame, baseline, snapshots, and the question being
 
 ### Step 4 — Run the analysis
 
+From the repo root:
+
 ```bash
-cd /Users/mcox/dev/snapwright
-.venv/bin/snapwright analyze-evolution \
+uv run snapwright analyze-evolution \
   "<baseline>" \
   "<snapshot1>" "<snapshot2>" ... \
   --output "data/evolution/YYYY-MM-DD-<team>-<focus>/report.md" \
@@ -94,24 +96,26 @@ For each theme Matthew wants to act on:
 - If accepted or modified, append to `data/evolution/YYYY-MM-DD-<team>-<focus>/decisions.md`:
 
 ```markdown
-### YYYY-MM-DD — [title]
-**Decision**: [what]
+### D<n> · [title]
+**Decision**: [what], not [what it rules out]
 **Rationale**: [pattern count, direction, median shift if relevant]
-**Category**: escalated | autonomous
 ```
+
+`D<n>` is assigned in order within the session's file, never renumbered or reused.
 
 Move to the next decision without preamble. One at a time.
 
-**Do not write to `docs/decisions.md`** — that file is for architectural decisions about
-the system, not mixing decisions.
+**Do not write to `docs/architecture/`** — that is for decisions about how the system is
+built, not mixing decisions.
 
 ### Step 7 — Wrap up
 
 Summarise: decisions logged, themes skipped and why, anything surprising worth flagging
 for the next session. Note the session folder path.
 
-Remind Matthew: DSL file changes are Phase 4 scope. This skill surfaces signal;
-acting on it is a separate step.
+This skill surfaces signal; changing DSL files is separate work. If a decision should
+land in the DSL, offer it as a one-line pointer for `docs/CURRENT.md` rather than editing
+DSL files here.
 
 ---
 
@@ -156,7 +160,6 @@ Fader/send level ≥ 2 dB · EQ gain ≥ 1.5 dB · Frequency ≥ 10% shift · Dy
 - DSL source: `data/dsl/teams/`
 - Reference snapshots: `data/reference/sunday-starters/`
 - Factory baseline: `data/reference/Base.snap`
-- Evolution sessions: `data/evolution/`
-- Phase spec: `docs/phase-2-spec.md`
-
-Promoting patterns to DSL files is **Phase 4** scope.
+- Evolution sessions: `data/evolution/` (tracked)
+- Scratch (rendered baselines, ad hoc reports): `output/` (untracked)
+- Where everything else goes: `AGENTS.md` → "Where things go"

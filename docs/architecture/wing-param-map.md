@@ -1,7 +1,7 @@
 # Wing Channel Parameter Map
 
 Reference for all 267 parameters in a Wing input channel (`ae_data.ch.N`).
-Derived from James.snap ch1 (Kick). Used to inform the Phase 1 instrument-frame DSL design.
+Derived from James.snap ch1 (Kick). Informs which channel params the DSL exposes.
 
 ---
 

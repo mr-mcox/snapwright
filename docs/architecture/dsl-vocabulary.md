@@ -1,6 +1,10 @@
-# Infrastructure DSL Vocabulary
+---
+name: dsl-vocabulary
+type: architecture
+date: 2026-03-09
+---
 
-_Last updated: 2026-03-09 (infra-dsl-vocabulary feature)_
+# Infrastructure DSL Vocabulary
 
 This document records the current state of human-readable vs Wing-native field
 names in `infrastructure.yaml`, the reasoning behind the split, and the
@@ -92,8 +96,7 @@ visual rig diagram), the pattern is the same as dynamics: add a map in
 
 **Bus 8** — never operator-configured; factory debris left over from the
 initial console setup. Removed from `infrastructure.yaml` and skipped in the
-firmware patch (`apply_firmware_patches` skips bus 8 by number). Masked in
-`scripts/infra_diff.py` so diff harness tests are unaffected.
+firmware patch (`apply_firmware_patches` skips bus 8 by number).
 
 ---
 
@@ -116,8 +119,8 @@ use (e.g. `dcy` → `decay`, `time` → `time`, `rep` → `repeats`, `lc` →
 `low_cut`, `hc` → `high_cut`). These are candidates if we find ourselves
 reaching into the blob to tune them after services.
 
-The escalation trigger from the original brief is the right gate: "if a FX
-parameter has obvious high-character-impact and a clear human name, surface it."
+The gate: if an FX parameter has obvious high-character impact and a clear
+human name, surface it.
 Don't pre-translate speculatively — wait for the moment you want to tune it.
 
 ### Other dynamics models

@@ -1,28 +1,29 @@
 """Render a DSL assembly to a Wing .snap dict.
 
-Pipeline per channel:
-  1. Start from channel_defaults() (Base.snap for that channel number)
-  2. Apply firmware patches
-  3. Apply identity (name, color, icon, mute, fader)
-  4. Apply input routing
-  5. Apply processing (filters, EQ, dynamics, gate)
-  6. Apply sends (submix/FX buses POST, monitor buses PRE)
+Architecture ids cited below refer to docs/architecture/README.md.
 
-Key invariant: when a DSL specifies a model that differs from the Wing default
-(STD / COMP / GATE), the corresponding dict is rebuilt from scratch so that
-old-model params are not left behind — matching Wing's own behaviour.
+Layers, in order (G1 · Init.snap is the only foundation;
+G2 · infrastructure before team):
+  1. snap_template(): Init.snap + firmware patches + infrastructure.yaml
+  2. Infrastructure-owned channels (handheld, headset) from their musician files
+  3. Each assembly channel, starting from the post-infrastructure channel state:
+     identity, input routing, processing, sends (submix/FX POST, monitor PRE)
+  4. Assembly monitors as offsets, then stage box labels and channel tags
 
-Channels not listed in the assembly keep their Base.snap defaults + firmware patches.
+When the DSL names a processing model other than Wing's default (STD / COMP / GATE),
+that block is rebuilt from scratch so old-model params aren't left behind (G10).
+
+Channels not listed in the assembly keep their post-infrastructure state.
 """
 
 from __future__ import annotations
 
 import copy
 from pathlib import Path
-from snapwright.dsl.constants import MONITOR_BUS_NUMBERS
 
 import yaml as _yaml
 
+from snapwright.dsl.constants import MONITOR_BUS_NUMBERS
 from snapwright.dsl.infrastructure import (
     build_mgrp_slug_map,
     get_infra_channel_names,
@@ -83,7 +84,7 @@ _INFRA_YAML_PATH = (
 )
 _TAPWID_DEFAULT = 100
 
-# Wing Base.snap default models — switching away from these triggers a dict rebuild
+# Wing factory default models — switching away from these rebuilds the dict (G10)
 _DEFAULT_EQ_MODEL = "STD"
 _DEFAULT_DYN_MODEL = "COMP"
 _DEFAULT_GATE_MODEL = "GATE"
@@ -148,13 +149,13 @@ def _render(assembly: AssemblyDef, dsl_root: Path) -> dict:
     musician_to_ch.update(
         {name: num for num, name in assembly.channels.items()}
     )
-    # Apply firmware patch to ALL channels (Base.snap predates these fields)
+    # Apply firmware patch to ALL channels (Init.snap predates these fields)
     _patch_all_channels(snap)
     # Apply infrastructure channels (handheld, headset) from musician files.
     # Must happen after _patch_all_channels so slope/delay defaults are in place.
     _render_infra_channels(snap, dsl_root)
     # Resolve and render each channel; cache resolved dicts for tag writing.
-    # Start from snap state (not fresh Base.snap) so infrastructure-applied
+    # Start from snap state (not fresh Init defaults) so infrastructure-applied
     # channel config persists as the base for team overrides.
     resolved_by_ch: dict[int, dict] = {}
     for ch_num, musician_name in assembly.channels.items():
@@ -206,7 +207,7 @@ def _render(assembly: AssemblyDef, dsl_root: Path) -> dict:
     return snap
 
 def _patch_all_channels(snap: dict) -> None:
-    """Apply firmware-level defaults to every channel (Base.snap predates them)."""  # noqa: E501
+    """Apply firmware-level defaults to every channel (Init.snap predates them)."""
     for ch_dict in snap["ae_data"]["ch"].values():
         ch_dict["in"]["set"]["dly"] = _IN_SET_DELAY_DEFAULT
         for field, value in _FLT_SLOPE_DEFAULTS.items():
@@ -245,7 +246,7 @@ def _render_infra_channels(snap: dict, dsl_root: Path) -> None:
 
         input_slot = ch_cfg.get("input")  # stage-box slot number
 
-        # Build a MusicianEntry from the infra_channels config (inherits + any overrides)
+        # Build a MusicianEntry from the infra_channels config (inherits + overrides)
         entry_data = {k: v for k, v in ch_cfg.items() if k != "input"}
         entry = MusicianEntry.model_validate(entry_data)
         resolved = resolve_musician(entry, dsl_root)
@@ -441,7 +442,7 @@ def _apply_eq(ch: dict, eq: dict) -> None:
     on = eq.get("on")
 
     if model is None or model == _DEFAULT_EQ_MODEL:
-        # Same model as Base.snap — patch individual fields, keep defaults
+        # Same model as the factory default — patch individual fields, keep defaults
         if on is not None:
             ch["eq"]["on"] = on
         if model is not None:
@@ -534,7 +535,7 @@ def _apply_dynamics(ch: dict, dyn: dict) -> None:
             _apply_ecl33_compressor(new_dyn, dyn["compressor"])
         ch["dyn"] = new_dyn
     elif model is None or model == _DEFAULT_DYN_MODEL:
-        # Same model as Base.snap — patch individual fields
+        # Same model as the factory default — patch individual fields
         if on is not None:
             ch["dyn"]["on"] = on
         if model is not None:
@@ -583,7 +584,7 @@ def _apply_gate(ch: dict, gate: dict) -> None:
     model = gate.get("model")
     on = gate.get("on")
     if model is None or model == _DEFAULT_GATE_MODEL:
-        # Same model as Base.snap — patch individual fields
+        # Same model as the factory default — patch individual fields
         if on is not None:
             ch["gate"]["on"] = on
         if model is not None:

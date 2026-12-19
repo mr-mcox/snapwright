@@ -5,9 +5,6 @@ dist/
 *.egg-info/
 .pytest_cache/
 .ruff_cache/
-data/dsl/teams/**/*.snap
 .env
-evolution-report*.md
-evolution-james-report.md
 output/
 pytest-of-mcox/
