@@ -120,6 +120,22 @@ def test_canonical_instrument_routing():
     assert james.musicians["area-mic"].sends == {"inst_stream": 0.0}
 
 
+def test_morks_and_pankow_clear_ch15_for_house_piano_by_swapping_ch13():
+    expected = {
+        "morks": "beth-keys",
+        "pankow": "todd-guitar",
+    }
+    for team, moved_musician in expected.items():
+        assembly, _ = load_assembly(_assembly_path(team))
+        rendered = render_assembly(_assembly_path(team))
+
+        assert assembly.channels[13] == moved_musician
+        assert 15 not in assembly.channels
+        assert rendered["ae_data"]["ch"]["15"]["in"]["conn"]["in"] == 1
+        moved_input = assembly.inputs[moved_musician].input
+        assert rendered["ae_data"]["ch"]["13"]["in"]["conn"]["in"] == moved_input
+
+
 def test_gain_staging_resolves_from_sources():
     expected = {
         ("james", "guitar"): {"preamp_gain": 38},
@@ -138,3 +154,23 @@ def test_gain_staging_resolves_from_sources():
 def test_youth_is_not_a_render_target():
     assert not (TEAMS_ROOT / "youth").exists()
     assert Path("data/dsl/musicians/youth-vox.yaml").exists()
+
+
+@pytest.mark.parametrize("team", RETAINED_TEAMS)
+def test_always_wired_sources_are_team_deltas_over_infrastructure(team):
+    path = _assembly_path(team)
+    raw = yaml.safe_load(path.read_text())
+    fixed = {"kick", "snare", "tom", "overhead", "bass", "piano"}
+    fixed_channels = {1, 2, 3, 4, 5, 15}
+
+    assert fixed_channels.isdisjoint(raw["channels"])
+    assert fixed.isdisjoint(raw["inputs"])
+    for source in fixed & raw["musicians"].keys():
+        assert "inherits" not in raw["musicians"][source]
+    rendered = render_assembly(path)
+    assert rendered["ae_data"]["ch"]["1"]["name"] == "Kick"
+    expected_bass_name = "Ava" if team == "morks" else "Bass"
+    assert rendered["ae_data"]["ch"]["5"]["name"] == expected_bass_name
+    assert rendered["ae_data"]["ch"]["15"]["name"] == "Piano"
+    expected_kit_mute = team in {"levin", "morks"}
+    assert rendered["ae_data"]["ch"]["1"]["mute"] is expected_kit_mute

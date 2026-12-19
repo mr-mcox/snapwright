@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 
+from snapwright.dsl.infrastructure import get_infra_channel_names
 from snapwright.dsl.loader import load_assembly, resolve_musician
 from snapwright.dsl.renderer import render_assembly
 
@@ -21,7 +22,12 @@ def _assembly_path(team: str) -> Path:
 
 def _expected_group(assembly, dsl_root, *, vocals: bool) -> list[dict]:
     strips = []
-    for ch_num, musician in assembly.channels.items():
+    channels = dict(assembly.channels)
+    explicitly_placed = set(channels.values())
+    for musician, ch_num in get_infra_channel_names().items():
+        if musician in assembly.musicians and musician not in explicitly_placed:
+            channels[ch_num] = musician
+    for ch_num, musician in channels.items():
         if (ch_num >= 25) != vocals:
             continue
         resolved = resolve_musician(assembly.musicians[musician], dsl_root)

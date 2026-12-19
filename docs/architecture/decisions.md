@@ -108,3 +108,15 @@ up, the reason becomes a field the loader can check.
 
 **Rules out** gain staging with faders or sends, carrying captured live-mix levels into a
 snapshot, and an unexplained deviation from unity.
+
+### D13 · Always-wired house sources are present in every snapshot
+The standard drum kit, house piano, and bass are permanently patched stage sources. Infrastructure
+owns their canonical source configuration and guarantees that every rendered snapshot contains them,
+even when the anticipated lineup omits them. An omitted source starts muted at unity with its canonical
+routing ready; a team may activate it and provide team-varying identity, mute, routing, monitor, and
+personal-mixer deltas.
+
+This is the narrow exception to D5's assembly-owned placement. Current fixed channel positions are an
+implementation choice, not an architectural commitment; they may move without superseding this
+decision as long as the sources remain present. **Rules out** snapshots where a team requests an
+already-wired kit, piano, or bass and finds that no configured channel exists.

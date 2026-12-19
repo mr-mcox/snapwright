@@ -677,6 +677,34 @@ class TestInfraChannels:
         from snapwright.dsl.renderer import render_assembly
         return render_assembly("data/dsl/teams/james/assembly.yaml")
 
+    def test_always_wired_sources_exist_without_team_declarations(self):
+        """Kit, bass, and piano stay available when a lineup omits them."""
+        from snapwright.dsl.renderer import render_assembly
+
+        rendered = render_assembly("data/dsl/teams/jonas/assembly.yaml")
+        expected = {
+            "1": ("Kick", 2),
+            "2": ("Snare", 3),
+            "3": ("Tom", 5),
+            "4": ("Overhead", 4),
+            "5": ("Bass", 6),
+            "15": ("Piano", 1),
+        }
+        for ch_num, (name, input_num) in expected.items():
+            channel = rendered["ae_data"]["ch"][ch_num]
+            assert channel["name"] == name
+            assert channel["in"]["conn"]["grp"] == "A"
+            assert channel["in"]["conn"]["in"] == input_num
+
+        piano_sends = rendered["ae_data"]["ch"]["15"]["send"]
+        assert piano_sends["2"]["on"] is True
+        assert piano_sends["2"]["lvl"] == -7.8
+        assert piano_sends["3"]["on"] is True
+        assert piano_sends["3"]["lvl"] == 0.0
+        piano = rendered["ae_data"]["ch"]["15"]
+        assert piano["mute"] is True
+        assert piano["fdr"] == 0.0
+
     def test_ch37_eq_applied(self):
         """Handheld EQ must be on after assembly render (musician file eq.on=True)."""
         assert self._rendered()["ae_data"]["ch"]["37"]["eq"]["on"] is True

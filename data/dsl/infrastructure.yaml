@@ -504,6 +504,43 @@ cfg:
 # ===========================================================================
 
 infra_channels:
+  # Permanently wired house sources. Teams activate or specialize these bases.
+  1:
+    inherits: musicians/kick.yaml
+    input: 2           # stage-box A.2
+    mute: true
+    fader: 0.0
+    sends: { drums: -5.5 }
+  2:
+    inherits: musicians/snare.yaml
+    input: 3           # stage-box A.3
+    mute: true
+    fader: 0.0
+    sends: { drums: 0.1 }
+  3:
+    inherits: musicians/tom.yaml
+    input: 5           # stage-box A.5
+    mute: true
+    fader: 0.0
+    sends: { drums: -13.6 }
+  4:
+    inherits: musicians/overhead.yaml
+    input: 4           # stage-box A.4
+    mute: true
+    fader: 0.0
+    sends: { drums: -1.7 }
+  5:
+    inherits: musicians/bass.yaml
+    input: 6           # stage-box A.6
+    mute: true
+    fader: 0.0
+    sends: { inst_house: -10.0, inst_stream: 0.0 }
+  15:
+    inherits: musicians/piano.yaml
+    input: 1           # stage-box A.1
+    mute: true
+    fader: 0.0
+    sends: { inst_house: -7.8, inst_stream: 0.0 }
   37:
     inherits: musicians/handheld.yaml
     input: 32          # stage-box A.32

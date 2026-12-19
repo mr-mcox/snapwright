@@ -9,7 +9,7 @@ snapshots are generated files that volunteers load on Sunday.
 - **G2** Layers apply in order: infrastructure, infra-owned channels, team assembly → decisions D2 · `tests/test_infrastructure.py::TestInfraChannels`
 - **G3** Each setting lives with what it varies with: infrastructure (all teams), musician (the person, incl. gain staging: preamp gain and trim), assembly (the team) → decisions D3 · `tests/test_stage_box_labels.py`
 - **G4** Musician settings resolve: musician file → `inherits` overlays → `overrides` → `offsets` (levels only) → decisions D4 · no dedicated test
-- **G5** Assembly = who / where / what they hear; placement is explicit → decisions D5 · no dedicated test
+- **G5** Assembly = who / where / what they hear; placement is explicit except always-wired house sources guaranteed by infrastructure → decisions D5, D13 · no dedicated test
 - **G6** The DSL states intent; omitted means off or default → decisions D6 · `tests/test_personal_mixer.py`
 - **G7** The renderer owns every section it writes → decisions D7 · `tests/test_tags_ownership.py`
 - **G8** Plain DSL names, translated only where an operator tunes them; blobs stay opaque → decisions D8, `dsl-vocabulary.md` · no dedicated test

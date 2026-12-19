@@ -21,45 +21,33 @@ team_name: Justin Team
 musicians:
   # --- Drums ---
   kick:
-    inherits:
-      - musicians/kick.yaml
     
     sends:
       drums: -5.5
 
   snare:
-    inherits:
-      - musicians/snare.yaml
     
     sends:
       drums: 0.10
 
   tom:
-    inherits:
-      - musicians/tom.yaml
     
     sends:
       drums: -13.60
 
   overhead:
-    inherits:
-      - musicians/overhead.yaml
     
     sends:
       drums: -1.70
 
   # --- Bass (muted by default) ---
   bass:
-    inherits:
-      - musicians/bass.yaml
     sends:
       inst_house: -11.0
       inst_stream: 0.0
 
   # --- Keys (main instrument on this team) ---
   piano:
-    inherits:
-      - musicians/piano.yaml
     sends:
       inst_house: -7.8
       inst_stream: 0.0
@@ -133,13 +121,7 @@ musicians:
 
 channels:
   # Bank 1: Drums + Bass
-  1: kick
-  2: snare
-  3: tom
-  4: overhead
-  5: bass
   # Bank 2: Keys + Guitars
-  15: piano
   17: guitar
   18: e-guitar
   # Bank 3: Vocals
@@ -153,12 +135,6 @@ channels:
   38: headset
 
 inputs:
-  kick: 2 # A.2
-  snare: 3 # A.3
-  overhead: 4 # A.4
-  tom: 5 # A.5
-  bass: 6 # A.6
-  piano: 1 # A.1
   e-guitar: 9 # A.9
   guitar: 10 # A.10
   glory-vox: 12 # A.12

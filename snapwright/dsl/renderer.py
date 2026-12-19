@@ -30,7 +30,7 @@ from snapwright.dsl.infrastructure import (
     get_p16_slots,
     patch_channel_firmware,
 )
-from snapwright.dsl.loader import load_assembly, resolve_musician
+from snapwright.dsl.loader import _deep_merge, load_assembly, resolve_musician
 from snapwright.dsl.schema import AssemblyDef, MusicianEntry
 from snapwright.wing.defaults import snap_template
 from snapwright.wing.writer import save_snap
@@ -154,18 +154,29 @@ def _render(assembly: AssemblyDef, dsl_root: Path) -> dict:
     musician_to_ch.update(
         {name: num for num, name in assembly.channels.items()}
     )
+    # A team may specialize a fixed infrastructure source without owning its
+    # channel placement. Existing explicit placements remain valid during migration.
+    explicitly_placed = set(assembly.channels.values())
+    implicit_names = (
+        infra_channel_names.keys()
+        & assembly.musicians.keys()
+        - explicitly_placed
+    )
+    implicit_channels = {
+        infra_channel_names[name]: name for name in implicit_names
+    }
+    team_channels = implicit_channels | assembly.channels
     # Apply firmware patch to ALL channels (Init.snap predates these fields)
     _patch_all_channels(snap)
-    # Apply infrastructure channels (handheld, headset) from musician files.
-    # Must happen after _patch_all_channels so slope/delay defaults are in place.
-    _render_infra_channels(snap, dsl_root)
-    # Resolve and render each channel; cache resolved dicts for tag writing.
-    # Start from snap state (not fresh Init defaults) so infrastructure-applied
-    # channel config persists as the base for team overrides.
-    resolved_by_ch: dict[int, dict] = {}
-    for ch_num, musician_name in assembly.channels.items():
+    # Apply infrastructure channels from musician files. Must happen after
+    # _patch_all_channels so slope/delay defaults are in place. Keep their
+    # resolutions in the same map as team channels for downstream consumers.
+    resolved_by_ch = _render_infra_channels(snap, dsl_root, bus_by_name)
+    # Resolve and render each team channel over its infrastructure base.
+    for ch_num, musician_name in team_channels.items():
         entry = assembly.musicians[musician_name]
-        resolved = resolve_musician(entry, dsl_root)
+        team_resolved = resolve_musician(entry, dsl_root)
+        resolved = _deep_merge(resolved_by_ch.get(ch_num, {}), team_resolved)
         resolved_by_ch[ch_num] = resolved
         ch = copy.deepcopy(snap["ae_data"]["ch"][str(ch_num)])
         # Init keeps unused channels down; placement makes a channel active at unity.
@@ -177,6 +188,10 @@ def _render(assembly: AssemblyDef, dsl_root: Path) -> dict:
             ch["main"]["1"]["on"] = False
         _patch_firmware(ch)
         _apply_identity(ch, resolved)
+        # Mentioning an infrastructure channel in the assembly activates it;
+        # an explicit team mute still wins.
+        if ch_num in infra_channel_numbers and "mute" not in team_resolved:
+            ch["mute"] = False
         _apply_input(ch, assembly, musician_name)
         _apply_processing(ch, resolved.get("processing", {}))
         _apply_sends(ch, bus_by_name, resolved.get("sends", {}))
@@ -216,7 +231,7 @@ def _render(assembly: AssemblyDef, dsl_root: Path) -> dict:
     # Write stage box labels (name, icon, preamp gain) for all assembly inputs
     _apply_stage_box_labels(snap, assembly, dsl_root)
     # Write channel tags — renderer owns ch.tags completely
-    _apply_channel_tags(snap, assembly.channels, resolved_by_ch, mgrp_slug_map)
+    _apply_channel_tags(snap, resolved_by_ch, resolved_by_ch, mgrp_slug_map)
 
     return snap
 
@@ -275,17 +290,19 @@ def _load_p16_slots() -> list[dict]:
     return get_p16_slots(_yaml.safe_load(_infra_path.read_text()))
 
 
-def _render_infra_channels(snap: dict, dsl_root: Path) -> None:
-    """Render infrastructure-defined channels (e.g. handheld ch37, headset ch38).
-
+def _render_infra_channels(
+    snap: dict, dsl_root: Path, bus_by_name: dict[str, str]
+) -> dict[int, dict]:
+    """Render fixed infrastructure channels and return their resolved configs.
     Reads infra_channels: from infrastructure.yaml, resolves each musician file,
-    and applies the full channel pipeline (identity, processing, input routing,
-    stage box labels). Teams override on top via thin assembly musician entries.
+    and applies the full channel pipeline. Teams may override these bases, while
+    downstream layout and routing consume one combined resolved-channel map.
     """
     raw = _yaml.safe_load(_INFRA_YAML_PATH.read_text()) or {}
     infra_channels = raw.get("infra_channels") or {}
+    resolved_by_ch: dict[int, dict] = {}
     if not infra_channels:
-        return
+        return resolved_by_ch
 
     io_a = snap["ae_data"]["io"]["in"]["A"]
 
@@ -300,11 +317,16 @@ def _render_infra_channels(snap: dict, dsl_root: Path) -> None:
         entry_data = {k: v for k, v in ch_cfg.items() if k != "input"}
         entry = MusicianEntry.model_validate(entry_data)
         resolved = resolve_musician(entry, dsl_root)
+        resolved_by_ch[ch_num] = resolved
 
         ch = snap["ae_data"]["ch"][str(ch_num)]
         _patch_firmware(ch)
+        # Infrastructure sources are off the direct house path unless their
+        # canonical config explicitly opts in (for example handheld/headset).
+        ch["main"]["1"]["on"] = False
         _apply_identity(ch, resolved)
         _apply_processing(ch, resolved.get("processing", {}))
+        _apply_sends(ch, bus_by_name, resolved.get("sends", {}))
 
         # Input routing
         if input_slot is not None:
@@ -324,6 +346,8 @@ def _render_infra_channels(snap: dict, dsl_root: Path) -> None:
                     slot_dict["icon"] = resolved["icon"]
                 if resolved.get("preamp_gain") is not None:
                     slot_dict["g"] = resolved["preamp_gain"]
+
+    return resolved_by_ch
 
 
 def _patch_firmware(ch: dict) -> None:

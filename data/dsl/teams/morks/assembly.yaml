@@ -23,37 +23,27 @@ team_name: Mork Team
 musicians:
   # --- Drums (TBD — channels muted until drummer is confirmed) ---
   kick:
-    inherits:
-      - musicians/kick.yaml
     mute: true
     sends:
       drums: -5.5
 
   snare:
-    inherits:
-      - musicians/snare.yaml
     mute: true
     sends:
       drums: 0.10
 
   tom:
-    inherits:
-      - musicians/tom.yaml
     mute: true
     sends:
       drums: -13.60
 
   overhead:
-    inherits:
-      - musicians/overhead.yaml
     mute: true
     sends:
       drums: -1.70
 
   # --- Bass (Ava Levin) ---
   bass:
-    inherits:
-      - musicians/bass.yaml
     name: Ava
     sends:
       inst_house: -10.12    # from Matt_Morks_Base.snap historical routing
@@ -61,8 +51,6 @@ musicians:
 
   # --- Piano (GilSoo Mork) ---
   piano:
-    inherits:
-      - musicians/piano.yaml
     main_on: false
     sends:
       inst_house: -7.06    # from Matt_Morks_Base.snap historical routing
@@ -125,15 +113,9 @@ musicians:
 
 channels:
   # Bank 1: Drums (TBD — muted)
-  1:  kick
-  2:  snare
-  3:  tom
-  4:  overhead
-  5:  bass
   # Bank 2: Instruments
-  13: piano
+  13: beth-keys
   14: andy-guitar
-  15: beth-keys
   # Bank 3: Vocals
   25: andy-vox
   26: beth-vox
@@ -143,11 +125,6 @@ channels:
   38: headset
 
 inputs:
-  kick:         2     # A.2
-  snare:        3     # A.3
-  overhead:     4     # A.4
-  tom:          5     # A.5
-  bass:         6     # A.6
   beth-keys:    7     # A.7
   beth-vox:     8     # A.8
   andy-guitar:  9     # A.9
@@ -155,7 +132,6 @@ inputs:
   # A.11: open (was Neenah)
   violet-vox:   12    # A.12
   # A.13: open (was Piano Vox — GilSoo does not sing)
-  piano:        1     # A.1
 
 buses:
   1:  drums
