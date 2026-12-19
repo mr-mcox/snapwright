@@ -774,8 +774,8 @@ def _apply_personal_mixer(ae: dict, infra_yaml: dict) -> None:
 # L section: CH1-12/CH13-24/CH25-36/CH37-AUX/BUSES/USER1/USER2 (7 banks)
 # C section: DCA/MAIN/AUX/BUSES/USER1/USER2 (6 banks)
 _SECTION_SEL_MAP: dict[str, dict[str, int]] = {
-    "L": {"user1": 6, "user2": 7},
-    "C": {"main": 2, "user1": 5, "user2": 6},
+    "L": {"channels_13_24": 2, "user1": 6, "user2": 7},
+    "C": {"main": 2, "buses": 4, "user1": 5, "user2": 6},
     "R": {"main": 2, "user1": 6, "user2": 7},
 }
 

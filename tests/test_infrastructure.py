@@ -5,7 +5,8 @@ must provide. The integration diff against james-2025-12-14.snap is what
 drives *what* to test; these unit tests are the *contract*.
 """
 
-
+import json
+from pathlib import Path
 
 from snapwright.wing.defaults import snap_template
 
@@ -586,13 +587,13 @@ class TestControlSurfaceLayer:
         """R section must have sel=6 (USER1 page selected)."""
         assert self._layer(snap_template())["R"]["sel"] == 6
 
-    def test_left_sel_user1(self):
-        """L section must have sel=6 (USER1 page selected)."""
-        assert self._layer(snap_template())["L"]["sel"] == 6
+    def test_left_sel_channels_13_to_24(self):
+        """L section opens on CH13-24; USER1 is available as an advanced view."""
+        assert self._layer(snap_template())["L"]["sel"] == 2
 
-    def test_center_sel_main(self):
-        """C section must have sel=2 (MAIN page selected)."""
-        assert self._layer(snap_template())["C"]["sel"] == 2
+    def test_center_sel_buses(self):
+        """C section must have sel=4 (BUSES page selected)."""
+        assert self._layer(snap_template())["C"]["sel"] == 4
 
     def test_right_user1_strip1_handheld(self):
         """R USER1 strip 1 must be CH 37 (Handheld)."""
@@ -627,50 +628,20 @@ class TestControlSurfaceUserBanks:
     def _user(self, snap: dict) -> dict:
         return snap["ce_data"]["user"]
 
-    def test_layer1_monitors_enc_mode(self):
-        """Layer 1 strip 1 enc must be SSND (monitor send level)."""
-        layer1 = self._user(snap_template())["1"]
-        assert layer1["1"]["enc"]["mode"] == "SSND"
-        assert layer1["1"]["enc"]["send"] == "BUS5"
+    def test_active_layers_are_verbatim_sidecars(self):
+        user = self._user(snap_template())
+        banks_dir = Path("data/dsl/user_banks")
 
-    def test_layer1_monitors_all_four_strips(self):
-        """Layer 1 has four send controls for monitor buses 5-8."""
-        layer1 = self._user(snap_template())["1"]
-        for i, bus in enumerate(["BUS5", "BUS6", "BUS7", "BUS8"], start=1):
-            actual = layer1[str(i)]["enc"]["send"]
-            assert actual == bus, (
-                f"Layer 1 strip {i} enc.send={actual}, expected {bus}"
-            )
+        assert user["1"] == json.loads((banks_dir / "monitors.json").read_text())
+        assert user["2"] == json.loads((banks_dir / "dca_fx.json").read_text())
 
-    def test_layer2_vocals_lead_vox(self):
-        """Layer 2 strip 1 enc must be FDR on ch 25 (Lead Vox)."""
-        layer2 = self._user(snap_template())["2"]
-        assert layer2["1"]["enc"]["mode"] == "FDR"
-        assert layer2["1"]["enc"]["ch"] == 25
-
-    def test_layer2_retired_back_vox_control_is_off(self):
-        strip = self._user(snap_template())["2"]["2"]
-        assert strip["enc"]["mode"] == "OFF"
-        assert strip["bu"]["mode"] == "OFF"
-        assert strip["bd"]["mode"] == "OFF"
-
-    def test_layer3_fx_sends_delay(self):
-        """Layer 3 strip 1 enc must be SSND to BUS9 (Delay/Slap)."""
-        layer3 = self._user(snap_template())["3"]
-        assert layer3["1"]["enc"]["mode"] == "SSND"
-        assert layer3["1"]["enc"]["send"] == "BUS9"
-
-    def test_layer3_retired_back_vox_control_is_off(self):
-        strip = self._user(snap_template())["3"]["4"]
-        assert strip["enc"]["mode"] == "OFF"
-        assert strip["bu"]["mode"] == "OFF"
-        assert strip["bd"]["mode"] == "OFF"
-
-    def test_layer4_dca_fx(self):
-        """Layer 4 strip 1 enc must be DCA mode for FX DCA."""
-        layer4 = self._user(snap_template())["4"]
-        assert layer4["1"]["enc"]["mode"] == "DCA"
-        assert layer4["1"]["enc"]["dca"] == "FX"
+    def test_remaining_layers_are_off(self):
+        user = self._user(snap_template())
+        for layer_number in ("3", "4"):
+            for strip in user[layer_number].values():
+                assert strip["enc"]["mode"] == "OFF"
+                assert strip["bu"]["mode"] == "OFF"
+                assert strip["bd"]["mode"] == "OFF"
 
 
 class TestInfraChannels:

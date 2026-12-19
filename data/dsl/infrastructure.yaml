@@ -624,11 +624,11 @@ user_layers:
       - { main: STREAM }
       - { main: HOUSE }
 
-  # left and center: selected page only — strip content deferred
+  # Left opens on ordinary channels; center opens on buses.
   left:
-    selected: user1
+    selected: channels_13_24
   center:
-    selected: main
+    selected: buses
 
 
 # ===========================================================================
@@ -641,6 +641,4 @@ user_layers:
 user_banks:
   active:
     - monitors     # layer 1: monitor send levels per mix
-    - vocals       # layer 2: lead/back vox faders + FX inserts
-    - fx_sends     # layer 3: delay / reverb send controls
-    - dca_fx       # layer 4: DCA FX mute
+    - dca_fx       # layer 2: DCA FX mute

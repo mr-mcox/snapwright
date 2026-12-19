@@ -66,6 +66,31 @@ def test_retained_team_uses_canonical_physical_bus_layout(team):
 
 
 @pytest.mark.parametrize("team", RETAINED_TEAMS)
+def test_spatial_fx_are_ready_but_silent_at_startup(team):
+    assembly, dsl_root = load_assembly(_assembly_path(team))
+    rendered = render_assembly(_assembly_path(team))
+
+    for bus_num in (9, 10, 11):
+        assert rendered["ae_data"]["bus"][str(bus_num)]["mute"] is False
+
+    spatial_fx = {"delay_slap", "reverb_medium", "reverb_long"}
+    for ch_num, musician in assembly.channels.items():
+        declared = resolve_musician(
+            assembly.musicians[musician], dsl_root
+        ).get("sends", {})
+        for bus_name in spatial_fx & declared.keys():
+            bus_num = next(
+                number for number, name in assembly.buses.items()
+                if name == bus_name
+            )
+            send = rendered["ae_data"]["ch"][str(ch_num)]["send"][str(bus_num)]
+            assert send["on"] is True
+            assert send["lvl"] == -144.0, (
+                f"{team} {musician} {bus_name} must start silent"
+            )
+
+
+@pytest.mark.parametrize("team", RETAINED_TEAMS)
 def test_retained_assembly_does_not_own_gain_staging(team):
     raw = yaml.safe_load(_assembly_path(team).read_text())
 

@@ -45,6 +45,7 @@ _MIX_SEND_KEYS = [
 _MON_SEND_KEYS = [str(i) for i in sorted(MONITOR_BUS_NUMBERS)]
 _MX_SEND_KEYS = [f"MX{i}" for i in range(1, 9)]  # personal monitors (PRE + plink)
 _ALL_SEND_KEYS = _MIX_SEND_KEYS + _MON_SEND_KEYS + _MX_SEND_KEYS
+_SPATIAL_FX_SENDS = {"delay_slap", "reverb_medium", "reverb_long"}
 
 _SEND_OFF_POST = {
     "on": False,
@@ -181,6 +182,8 @@ def _render(assembly: AssemblyDef, dsl_root: Path) -> dict:
         _apply_sends(ch, bus_by_name, resolved.get("sends", {}))
         snap["ae_data"]["ch"][str(ch_num)] = ch
 
+    _apply_team_user1(snap, resolved_by_ch, bus_by_name)
+
     # Apply assembly monitors as additive offsets on top of musician-file defaults.
     # If the musician has no default for a monitor (send is off), treat as absolute.
     for monitor_name, musician_offsets in assembly.monitors.items():
@@ -216,6 +219,42 @@ def _render(assembly: AssemblyDef, dsl_root: Path) -> dict:
     _apply_channel_tags(snap, assembly.channels, resolved_by_ch, mgrp_slug_map)
 
     return snap
+
+
+def _apply_team_user1(
+    snap: dict,
+    resolved_by_ch: dict[int, dict],
+    bus_by_name: dict[str, str],
+) -> None:
+    """Write the complete left USER1 bank from active assembly FX sends."""
+    bank = snap["ce_data"]["layer"]["L"]["6"]
+    for position in range(1, 25):
+        bank[str(position)] = {"type": "OFF", "i": 0, "dst": 1}
+
+    for channel_range, first_position, capacity in (
+        (range(25, 37), 1, 8),
+        (range(1, 25), 9, 16),
+    ):
+        strips = []
+        for ch_num in channel_range:
+            resolved = resolved_by_ch.get(ch_num)
+            channel = snap["ae_data"]["ch"][str(ch_num)]
+            if resolved is None or channel.get("mute", False):
+                continue
+            sends = resolved.get("sends", {})
+            for bus_name in ("delay_slap", "reverb_medium", "reverb_long"):
+                bus_num = bus_by_name.get(bus_name)
+                if bus_name in sends and bus_num is not None:
+                    strips.append(
+                        {"type": "SENDS", "i": ch_num, "dst": int(bus_num)}
+                    )
+        if len(strips) > capacity:
+            raise ValueError(
+                f"USER1 layout has {len(strips)} sends for {capacity} strips"
+            )
+        for offset, strip in enumerate(strips):
+            bank[str(first_position + offset)] = strip
+
 
 def _patch_all_channels(snap: dict) -> None:
     """Apply firmware-level defaults to every channel (Init.snap predates them)."""
@@ -644,7 +683,9 @@ def _apply_sends(
             continue  # silently skip — this bus isn't in this team's assembly
         is_monitor = int(bus_key) in MONITOR_BUS_NUMBERS
         sends[bus_key]["on"] = True
-        sends[bus_key]["lvl"] = level
+        sends[bus_key]["lvl"] = (
+            -144.0 if logical_name in _SPATIAL_FX_SENDS else level
+        )
         sends[bus_key]["mode"] = "PRE" if is_monitor else "POST"
     ch["send"] = sends
 
