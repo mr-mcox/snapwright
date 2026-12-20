@@ -117,6 +117,8 @@ def build_tags(dcas: list[int], mute_groups: list[int]) -> str:
 def render_assembly(
     assembly_path: str | Path,
     output_path: str | Path | None = None,
+    *,
+    provenance: str | None = None,
 ) -> dict:
     """Render a team assembly to a Wing snap dict.
 
@@ -124,13 +126,30 @@ def render_assembly(
     Returns the full snap dict.
     """
     assembly, dsl_root = load_assembly(assembly_path)
+    if 36 in assembly.channels:
+        raise ValueError("channel 36 is reserved for snapshot provenance")
     snap = _render(assembly, dsl_root)
+    if provenance is not None:
+        _stamp_provenance(snap, provenance)
 
     if output_path is not None:
         save_snap(snap, output_path)
 
 
     return snap
+
+
+def _stamp_provenance(snap: dict, provenance: str) -> None:
+    """Reserve ch36 as the muted, unrouted provenance carrier."""
+    carrier = snap["ae_data"]["ch"]["36"]
+    carrier["name"] = "SW PROVENANCE"
+    carrier["mute"] = True
+    carrier["fdr"] = -144
+    carrier["tags"] = provenance
+    for route in carrier["main"].values():
+        route["on"] = False
+    for send in carrier["send"].values():
+        send["on"] = False
 
 
 # ---------------------------------------------------------------------------

@@ -120,3 +120,23 @@ This is the narrow exception to D5's assembly-owned placement. Current fixed cha
 implementation choice, not an architectural commitment; they may move without superseding this
 decision as long as the sources remain present. **Rules out** snapshots where a team requests an
 already-wired kit, piano, or bass and finds that no configured channel exists.
+
+
+### D14 · Rendered snapshots carry their committed Git baseline
+
+Every successful CLI render requires clean render-affecting inputs and writes
+`#sw1-<13 base32 characters>` to ch36. The payload is the first 64 bits of a
+domain-separated SHA-256 digest over the full commit SHA and repository-relative assembly
+path. Ch36 is permanently reserved as an infrastructure-owned, muted, fully unrouted
+metadata carrier; its tag is renderer-owned state under D7.
+
+Resolution enumerates reachable Git commit/path candidates, requires exactly one match, and
+uses that historical checkout to render the comparison baseline. A disposable index under
+`output/` may cache the mapping, but Git history remains authoritative. Dirty checks cover
+`data/dsl/`, `data/reference/Init.snap`, `snapwright/`, `pyproject.toml`, and `uv.lock`;
+unrelated documentation does not block a render.
+
+**Rules out** manual publication records, generated snapshot archives, treating the edited
+returned file as its own baseline, guessing on missing or ambiguous keys, and using an
+operational audio channel as metadata storage. Wing Edit 3.3.1 preserves the carrier; a
+physical-console round trip remains an explicit validation gap.

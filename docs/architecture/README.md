@@ -17,6 +17,7 @@ snapshots are generated files that volunteers load on Sunday.
 - **G10** A processing-model switch rebuilds the block → decisions D10 · `tests/test_phase1_render.py::test_eq_model`
 - **G11** Evolution compares against the nearest common ancestor; mixing decisions stay in `data/evolution/` → decisions D11 · no test
 - **G12** A snapshot loads at unity: gain staging sets level, faders and source-to-stream at 0 dB, other destinations as offsets; any deviation is an explicit exception with a reason → decisions D12 · no dedicated test
+- **G13** Every CLI render is traceable to committed inputs: muted/unrouted ch36 carries a Git-derived provenance key that uniquely resolves to a historical commit and assembly path → decisions D14 · `tests/test_provenance.py`, `tests/test_provenance_resolution.py`
 
 ## Volatile — expected to churn. Don't stabilize, don't abstract, don't build on it.
 - **V1** Complexity levels and strategy profiles → open-questions O1
@@ -29,7 +30,7 @@ snapshots are generated files that volunteers load on Sunday.
 ## Everything else is open space. Decide it, note it, move on.
 
 ## Contents
-- `decisions.md` — D1–D12, the rationale and ruled-out alternative behind each girder
+- `decisions.md` — D1–D14, the rationale and ruled-out alternative behind each girder
 - `open-questions.md` — O1–O3, what's deliberately undecided
 - `dsl-vocabulary.md` — which infrastructure params are translated, which stay Wing-native, and why
 - `wing-snapshot-structure.md` — the Wing `.snap` JSON layout
